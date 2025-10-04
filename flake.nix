@@ -8,7 +8,6 @@
 
   outputs =
     {
-
       nixpkgs,
       flake-utils,
       ...
@@ -17,8 +16,32 @@
       system:
       let
         pkgs = import nixpkgs { inherit system; };
+        python = pkgs.python312;
+        setuptools = python.pkgs.setuptools;
+
+        dbscan1d = import ./deps/dbscan1d.nix { inherit pkgs python setuptools; };
+        flaskApScheduler = import ./deps/flaskApScheduler.nix { inherit pkgs python setuptools; };
+        flaskBasicauth = import ./deps/flaskBasicauth.nix { inherit pkgs python setuptools; };
+        mlxtend = import ./deps/mlxtend.nix { inherit pkgs python setuptools; };
+        pyjwt = import ./deps/pyjwt.nix { inherit pkgs python setuptools; };
+        sqliteIcu = import ./deps/sqliteIcu.nix { inherit pkgs python setuptools; };
+        uwsgi = import ./deps/uwsgi.nix { inherit pkgs python setuptools; };
+        uwsgiTools = import ./deps/uwsgiTools.nix { inherit pkgs python setuptools; };
+
         kitchenOwl = import ./derivation.nix {
-          inherit pkgs;
+          inherit
+            pkgs
+            python
+
+            dbscan1d
+            flaskApScheduler
+            flaskBasicauth
+            mlxtend
+            pyjwt
+            sqliteIcu
+            uwsgi
+            uwsgiTools
+            ;
         };
       in
       {
