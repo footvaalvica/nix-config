@@ -14,7 +14,7 @@ python.pkgs.buildPythonPackage rec {
     owner = "jpvanhal";
     repo = "flask-basicauth";
     rev = "v${version}";
-    sha256 = "sha256-p9/IfnsOlL8EMxqQ/8J7VdJa8bMpkDHaX2ZLE3k/uFw=";
+    sha256 = "sha256-han0OjMI1XmuWKHGVpk+xZB+/+cpV1I+659zOG3hcPY=";
   };
 
   propagatedBuildInputs = with python.pkgs; [

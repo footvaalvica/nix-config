@@ -17,9 +17,11 @@ python.pkgs.buildPythonPackage {
     hash = "sha256-m3Z8S/mfiGemm6vZUyC8PCqdwmLO0Bvaqc4z0uZ3y4w=";
   };
 
-  propagatedBuildInputs = with python.pkgs; [
-    wheel
-  ];
+  nativeBuildInputs = with pkgs; [ pkg-config ];
 
-  nativeBuildInputs = [ setuptools ];
+  buildInputs = with pkgs; [
+    icu
+    sqlite
+    setuptools
+  ];
 }

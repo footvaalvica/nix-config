@@ -14,7 +14,7 @@ python.pkgs.buildPythonPackage rec {
     owner = "andreif";
     repo = "uwsgi-tools";
     rev = version;
-    hash = "sha256-AKKk15pbhWGGPho3GDqPqSsN6HUdycr2OLPF3w8p/fM=";
+    hash = "sha256-ciok4k6fwijLHw6DKm8Zr5C0bjwEVruh77TWHvloknM=";
   };
 
   propagatedBuildInputs = [ ];

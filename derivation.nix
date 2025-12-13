@@ -38,7 +38,7 @@ python.pkgs.buildPythonApplication rec {
   ];
 
   dependencies =
-    (with python.pkgs; [
+    (with pkgs.python312Packages; [
       apispec
       apispec-webframeworks
       apscheduler
@@ -72,8 +72,8 @@ python.pkgs.buildPythonApplication rec {
       flaskApScheduler
       flaskBasicauth
       mlxtend
-      # pyjwt # TODO override python packages
-      # sqliteIcu
+      pyjwt
+      sqliteIcu
       uwsgi
       uwsgiTools
     ];
