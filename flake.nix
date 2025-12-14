@@ -17,20 +17,6 @@
       let
         pkgs = import nixpkgs {
           inherit system;
-          overlays = [
-            (self: super: {
-              python312Packages = super.python312Packages // {
-                pyjwt = super.python312Packages.pyjwt.overridePythonAttrs (old: {
-                  src = pkgs.fetchFromGitHub {
-                    owner = "jpadilla";
-                    repo = "pyjwt";
-                    tag = "2.9.0";
-                    hash = "sha256-z1sqaSeign0ZDFcg94cli0fIVBxcK14VUlgP+mSaxRA=";
-                  };
-                });
-              };
-            })
-          ];
         };
         python = pkgs.python312;
         setuptools = python.pkgs.setuptools;
@@ -53,7 +39,6 @@
             flaskApScheduler
             flaskBasicauth
             mlxtend
-            pyjwt
             sqliteIcu
             uwsgi
             uwsgiTools

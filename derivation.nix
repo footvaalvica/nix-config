@@ -6,7 +6,6 @@
   flaskApScheduler,
   flaskBasicauth,
   mlxtend,
-  pyjwt,
   sqliteIcu,
   uwsgi,
   uwsgiTools,
@@ -28,6 +27,9 @@ python.pkgs.buildPythonApplication rec {
 
   preBuild = ''
     cd backend
+
+    ${pkgs.perl}/bin/perl -i -ne 'print unless /pyjwt/i' -- "pyproject.toml"
+
     echo "[tool.setuptools]" >> pyproject.toml
     echo "py-modules = []" >> pyproject.toml
     echo "" >> pyproject.toml
@@ -72,7 +74,6 @@ python.pkgs.buildPythonApplication rec {
       flaskApScheduler
       flaskBasicauth
       mlxtend
-      pyjwt
       sqliteIcu
       uwsgi
       uwsgiTools
@@ -84,6 +85,6 @@ python.pkgs.buildPythonApplication rec {
 
   postInstall = ''
     python -c "import nltk; nltk.download('averaged_perceptron_tagger_eng', download_dir='.venv/nltk_data')"
-    flask db upgrade
+    python -m flask db upgrade
   '';
 }
