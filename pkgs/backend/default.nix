@@ -128,7 +128,7 @@ let
       pyproject = true;
       nativeBuildInputs = [ final.setuptools-scm ];
     };
-    uwsgi-tools = final.buildPythonPackage {
+    uwsgi-tools = final.buildPythonPackage rec {
       pname = "uwsgi-tools";
       version = "1.1.1";
       src = pkgs.fetchFromGitHub {
