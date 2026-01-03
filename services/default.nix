@@ -137,13 +137,6 @@ in
       identMap = "kitchenowl_map ${config.users.users.kitchenowl.name} ${config.users.users.kitchenowl.name}";
     };
 
-    my.services.backup.routes =
-      let
-        toAttrsUniform =
-          names: data: builtins.listToAttrs (lib.map (elem: lib.nameValuePair elem data) names);
-      in
-      toAttrsUniform cfg.backup-routes { paths = [ cfg.data-dir ]; };
-
     systemd.services.kitchenowl-backend = {
       description = "Kitchenowl grocey list and recipe manager";
       requires = lib.optional (cfg.settings.db.type == "postgresql") "postgresql.service";
