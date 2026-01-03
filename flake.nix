@@ -28,7 +28,16 @@
           };
           backend = self.packages.${system}.default;
         };
-        nixosModules.kitcenowl = import ./services {
+        nixosModules.default = import ./services {
+          inherit
+            lib
+            config
+            pkgs
+            inputs
+            system
+            ;
+        };
+        nixosModules.kitchenowl = import ./services {
           inherit
             lib
             config
