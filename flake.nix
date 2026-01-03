@@ -19,7 +19,7 @@
         pkgs = import nixpkgs {
           inherit system;
         };
-        inherit (nixpkgs) config lib;
+        inherit (nixpkgs) lib;
       in
       {
         packages = {
@@ -28,24 +28,20 @@
           };
           backend = self.packages.${system}.default;
         };
-        nixosModules.default = import ./services {
-          inherit
-            lib
-            config
-            pkgs
-            inputs
-            system
-            ;
-        };
-        nixosModules.kitchenowl = import ./services {
-          inherit
-            lib
-            config
-            pkgs
-            inputs
-            system
-            ;
-        };
+        nixosModules.kitchenowl =
+          {
+            config,
+            ...
+          }:
+          import ./services {
+            inherit
+              lib
+              config
+              pkgs
+              inputs
+              system
+              ;
+          };
       }
     );
 }
