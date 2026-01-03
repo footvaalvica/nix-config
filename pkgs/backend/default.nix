@@ -199,7 +199,7 @@ python3Packages.buildPythonApplication rec {
 
   passthru = {
     pythonPath = python3Packages.makePythonPath propagatedBuildInputs;
-    nltkData = with pkgs.nltk-data; [ averaged_perceptron_tagger ];
+    nltkData = with pkgs.nltk-data; [ averaged-perceptron-tagger ];
     inherit python3Packages;
   };
 }

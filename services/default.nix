@@ -16,15 +16,12 @@ let
     types
     mkIf
     ;
-  cfg = config.my.services.kitchenowl;
-  subdomain = "kitchenowl";
-  kitchenowlDomain = "${subdomain}.${config.networking.domain}";
-
+  cfg = config.services.kitchenowl;
   kitchenowl-web = inputs.self.packages.${system}.kitchenowl-web;
   kitchenowl-backend = inputs.self.packages.${system}.kitchenowl-backend;
 in
 {
-  options.my.services.kitchenowl = {
+  options.services.kitchenowl = {
     enable = mkEnableOption "Kitchenowl self-hosted grocery list and recipe manager";
 
     web = {
@@ -44,18 +41,27 @@ in
 
     data-dir = mkOption {
       type = types.path;
+      default = "/var/lib/kitchenowl";
       description = "Path for kitchenowl data";
-    };
-
-    backup-routes = mkOption {
-      type = with types; listOf str;
-      description = "Restic backup routes to use for this data.";
     };
 
     settings = {
       open-registration = mkEnableOption "Open registration";
       email-mandatory = mkEnableOption "Email is mandatory";
       use-natural-language = mkEnableOption "use natural language toolkit (nltk)";
+
+      http = {
+        domain = mkOption {
+          type = types.str;
+          default = "localhost";
+          description = "Domain name for kitchenowl";
+        };
+        port = mkOption {
+          type = types.int;
+          default = 8080;
+          description = "Port for kitchenowl backend";
+        };
+      };
 
       db = {
         type = mkOption {
@@ -86,7 +92,7 @@ in
         ]
       );
       default = { };
-      description = "Kitchenowl settings. Those are applied via environment variables, so most have to be all upercase. See https://docs.kitchenowl.org/self-hosting/advanced/";
+      description = "Kitchenowl settings. Those are applied via environment variables, so most have to be all uppercase. See https://docs.kitchenowl.org/self-hosting/advanced/";
     };
 
     settings-file = mkOption {
@@ -113,8 +119,8 @@ in
       "d ${cfg.data-dir} 0700 ${config.users.users.kitchenowl.name} ${config.users.users.kitchenowl.group} -"
     ];
 
-    my.services.kitchenowl.extra-settings = {
-      FRONT_URL = "https://${kitchenowlDomain}";
+    services.kitchenowl.extra-settings = {
+      FRONT_URL = "https://${cfg.settings.http.domain}";
 
       OPEN_REGISTRATION = lib.boolToString cfg.settings.open-registration;
       EMAIL_MANDATORY = lib.boolToString cfg.settings.email-mandatory;
@@ -159,8 +165,6 @@ in
           if builtins.isList cfg.settings-file then cfg.settings-file else [ cfg.settings-file ];
         User = "kitchenowl";
         Group = "kitchenowl";
-        # DynamicUser = true;
-        # PrivateTmp = true;
         StateDirectory = "kitchenowl";
         ExecStartPre = pkgs.writeShellScript "kitchenowl-pre-start" ''
           mkdir -p ${cfg.data-dir}/upload
@@ -187,13 +191,20 @@ in
       socketConfig.ListenStream = "/run/kitchenowl/gunicorn.socket";
     };
 
-    my.services.nginx.virtualHosts.${subdomain} =
-      let
-        unixPath = config.systemd.sockets.kitchenowl-backend.socketConfig.ListenStream;
-      in
-      {
-        root = cfg.web.package;
-        extraConfig = {
+    services.nginx = {
+      enable = true;
+      virtualHosts.${cfg.settings.http.domain} =
+        let
+          unixPath = "/run/kitchenowl/gunicorn.socket";
+        in
+        {
+          listen = [
+            {
+              addr = "127.0.0.1";
+              port = 8080;
+            }
+          ];
+          root = kitchenowl-web;
           locations."/" = lib.mkIf cfg.web.enable {
             tryFiles = "$uri $uri/ /index.html";
             extraConfig = ''
@@ -206,6 +217,6 @@ in
             proxyPass = "http://unix:${unixPath}";
           };
         };
-      };
+    };
   };
 }

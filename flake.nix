@@ -26,7 +26,12 @@
           default = import ./pkgs/backend {
             inherit pkgs;
           };
-          backend = self.packages.${system}.default;
+          kitchenowl-web = import ./pkgs/frontend {
+            inherit pkgs lib;
+          };
+          kitchenowl-backend = import ./pkgs/backend {
+            inherit pkgs;
+          };
         };
         nixosModules.kitchenowl =
           {

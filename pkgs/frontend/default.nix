@@ -2,18 +2,18 @@
 {
   pkgs,
   lib,
-  targetFlutterPlatform ? "linux",
+  targetFlutterPlatform ? "web",
   ...
 }:
-pkgs.flutter327.buildFlutterApplication (
+pkgs.flutter.buildFlutterApplication (
   rec {
     pname = "kitchenowl-${targetFlutterPlatform}";
-    version = "0.6.10";
+    version = "0.7.4";
     src = pkgs.fetchFromGitHub {
       owner = "TomBursch";
       repo = "Kitchenowl";
       rev = "v${version}";
-      hash = "sha256-Fc6sjmf6V54Fg0TfkGo2khlXm2Rrk3TCGMsEyY42bCg=";
+      hash = "sha256-EyCGSbL4yiS/O31V3GkJYx6n593aPo7Elu9s3reNW1s=";
     };
     inherit targetFlutterPlatform;
 
