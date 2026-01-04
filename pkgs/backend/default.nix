@@ -1,5 +1,5 @@
 # modified from https://cyberchaos.dev/kloenk/nix/-/blob/main/pkgs/kitchenowl/backend.nix
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 let
   version = "0.7.4";
   src = pkgs.fetchFromGitHub {
@@ -140,6 +140,57 @@ let
       pyproject = true;
       nativeBuildInputs = [ final.setuptools ];
     };
+    pyjwt = final.buildPythonPackage rec {
+      pname = "pyjwt";
+      version = "2.9.0";
+      src = pkgs.fetchFromGitHub {
+        owner = "jpadilla";
+        repo = "pyjwt";
+        tag = version;
+        hash = "sha256-z1sqaSeign0ZDFcg94cli0fIVBxcK14VUlgP+mSaxRA=";
+      };
+      pyproject = true;
+      nativeBuildInputs = with final; [ setuptools ];
+      propagatedBuildInputs = with final; [ ];
+      optional-dependencies.crypto = with final; [ cryptography ];
+      nativeCheckInputs = with final; [ pytestCheckHook ] ++ (lib.concatAttrValues optional-dependencies);
+
+      disabledTests = [
+        # requires internet connection
+        "test_get_jwt_set_sslcontext_default"
+      ];
+      passthru.tests = {
+        oauthlib = final.oauthlib;
+      };
+
+      doCheck = false;
+    };
+    flask-jwt-extended = final.buildPythonPackage rec {
+      pname = "flask-jwt-extended";
+      version = "4.7.1";
+      pyproject = true;
+
+      src = pkgs.fetchPypi {
+        pname = "flask_jwt_extended";
+        inherit version;
+        hash = "sha256-gIXWdXUFtvMpGiY4yE0gfo8K0N5mLR9Gqi935ligyXY=";
+      };
+
+      build-system = [ final.setuptools ];
+
+      dependencies = with final; [
+        flask
+        pyjwt
+        python-dateutil
+        werkzeug
+      ];
+
+      optional-dependencies.asymmetric_crypto = with final; [ cryptography ];
+
+      nativeCheckInputs = [ ] ++ lib.concatAttrValues optional-dependencies;
+
+      pythonImportsCheck = [ ];
+    };
   };
 
   python3' = pkgs.python312.override { inherit packageOverrides; };
@@ -166,35 +217,35 @@ python3Packages.buildPythonApplication rec {
     apscheduler
     blurhash-python
     celery
+    dbscan1d
     flask
+    flask-apscheduler
+    flask-basicauth
+    flask-bcrypt
     flask-jwt-extended
     flask-migrate
     flask-socketio
     flask-sqlalchemy
-    flask-bcrypt
     gevent
     ingredient-parser-nlp
     lark
     litellm
     marshmallow
+    mlxtend
     nltk
     numpy
     oic
     pandas
     prometheus-flask-exporter
     psycopg2-binary
+    pyjwt
     recipe-scrapers
     requests
     setuptools
-    werkzeug
-
-    dbscan1d
-    flask-apscheduler
-    flask-basicauth
-    mlxtend
     sqlite-icu
     uwsgi
     uwsgi-tools
+    werkzeug
   ];
 
   passthru = {
