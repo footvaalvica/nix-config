@@ -151,7 +151,7 @@ let
       };
       pyproject = true;
       nativeBuildInputs = with final; [ setuptools ];
-      propagatedBuildInputs = with final; [ ];
+      propagatedBuildInputs = [ ];
       optional-dependencies.crypto = with final; [ cryptography ];
       nativeCheckInputs = with final; [ pytestCheckHook ] ++ (lib.concatAttrValues optional-dependencies);
 

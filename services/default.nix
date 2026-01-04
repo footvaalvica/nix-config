@@ -1,6 +1,3 @@
-# backend server for kitchenowl
-# Modified from: https://cyberchaos.dev/kloenk/nix/-/blob/main/modules/kitchenowl/default.nix
-# Seb TODO: Add fail2ban rules to prevent spam.
 {
   lib,
   config,

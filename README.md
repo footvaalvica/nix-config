@@ -2,17 +2,17 @@
 
 Kitchenowl flake including backend and frontend.
 
-Based on Sebastion Alvarez Rodriguez's [nixos-pc](https://github.com/Sebastiaan-Alvarez-Rodriguez/nixos-pc) config
+Based on config by Sebastion Alvarez Rodriguez's: [nixos-pc](https://github.com/Sebastiaan-Alvarez-Rodriguez/nixos-pc)
 
 ## How to use
 
-Add to your flake
+Add to your config
 
 ```nix
 # flake.nix
 {
   inputs = {
-    kitchenowl.url = "git+https://code.martials.no/martin/kitchenowl-flake";
+    kitchenowl.url = "git+https://codeberg.org/martials/kitchenowl-flake";
   };
   outputs = { }: {};
 }
