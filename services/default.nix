@@ -56,6 +56,11 @@ in
           default = "localhost";
           description = "Domain name for kitchenowl";
         };
+        listenAddress = mkOption {
+          type = types.str;
+          default = "127.0.0.1";
+          description = "Listen address for kitchenowl backend";
+        };
         port = mkOption {
           type = types.int;
           default = 8080;
@@ -200,7 +205,7 @@ in
         {
           listen = [
             {
-              addr = "127.0.0.1";
+              addr = cfg.settings.http.listenAddress;
               port = cfg.settings.http.port;
             }
           ];
