@@ -3,19 +3,14 @@
   pkgs,
   lib,
   targetFlutterPlatform ? "web",
+  src,
+  version,
   ...
 }:
 pkgs.flutter.buildFlutterApplication (
   rec {
     pname = "kitchenowl-${targetFlutterPlatform}";
-    version = "0.7.4";
-    src = pkgs.fetchFromGitHub {
-      owner = "TomBursch";
-      repo = "Kitchenowl";
-      rev = "v${version}";
-      hash = "sha256-EyCGSbL4yiS/O31V3GkJYx6n593aPo7Elu9s3reNW1s=";
-    };
-    inherit targetFlutterPlatform;
+    inherit version src targetFlutterPlatform;
 
     postPatch = ''
       cd kitchenowl

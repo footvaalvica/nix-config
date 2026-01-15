@@ -1,13 +1,13 @@
 # modified from https://cyberchaos.dev/kloenk/nix/-/blob/main/pkgs/kitchenowl/backend.nix
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  lib,
+  src,
+  version,
+  ...
+}:
 let
-  version = "0.7.4";
-  src = pkgs.fetchFromGitHub {
-    owner = "TomBursch";
-    repo = "Kitchenowl";
-    rev = "v${version}";
-    hash = "sha256-EyCGSbL4yiS/O31V3GkJYx6n593aPo7Elu9s3reNW1s=";
-  };
+  inherit version src;
 
   packageOverrides = final: prev: {
     extruct = prev.extruct.overrideAttrs (oldAttrs: {

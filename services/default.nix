@@ -2,8 +2,8 @@
   lib,
   config,
   pkgs,
-  inputs,
-  system,
+  backend,
+  web,
   ...
 }:
 let
@@ -14,8 +14,6 @@ let
     mkIf
     ;
   cfg = config.services.kitchenowl;
-  kitchenowl-web = inputs.self.packages.${system}.kitchenowl-web;
-  kitchenowl-backend = inputs.self.packages.${system}.kitchenowl-backend;
 in
 {
   options.services.kitchenowl = {
@@ -25,14 +23,14 @@ in
       enable = mkEnableOption "add web ui"; # seb NOTE: web GUI is extremely slow / buggy, at least on firefox-based browsers.
       package = mkOption {
         type = types.package;
-        default = kitchenowl-web;
+        default = web;
         description = "Kitchenowl web package to use";
       };
     };
 
     package = mkOption {
       type = types.package;
-      default = kitchenowl-backend;
+      default = backend;
       description = "Kitchenowl backend package to use";
     };
 
@@ -206,7 +204,7 @@ in
               port = cfg.settings.http.port;
             }
           ];
-          root = kitchenowl-web;
+          root = web;
           locations."/" = lib.mkIf cfg.web.enable {
             tryFiles = "$uri $uri/ /index.html";
             extraConfig = ''

@@ -19,19 +19,33 @@
         pkgs = import nixpkgs {
           inherit system;
         };
+
+        version = "0.7.5";
+        src = pkgs.fetchFromGitHub {
+          owner = "TomBursch";
+          repo = "kitchenowl";
+          rev = "v${version}";
+          hash = "sha256-R7kIxchuldJDANFtETzVzLa6bzhbs2p3CuowerIq24o=";
+        };
+
         inherit (nixpkgs) lib;
+        pkgsInputs = {
+          inherit
+            pkgs
+            lib
+            src
+            version
+            ;
+        };
+
+        backend = import ./pkgs/backend pkgsInputs;
+        web = import ./pkgs/frontend pkgsInputs;
       in
       {
         packages = {
-          default = import ./pkgs/backend {
-            inherit pkgs lib;
-          };
-          kitchenowl-web = import ./pkgs/frontend {
-            inherit pkgs lib;
-          };
-          kitchenowl-backend = import ./pkgs/backend {
-            inherit pkgs lib;
-          };
+          default = backend;
+          kitchenowl-web = web;
+          kitchenowl-backend = backend;
         };
         nixosModules.kitchenowl =
           {
@@ -43,9 +57,10 @@
               lib
               config
               pkgs
-              inputs
-              system
+              backend
+              web
               ;
+            inputs = pkgsInputs;
           };
       }
     );
