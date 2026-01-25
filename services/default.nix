@@ -147,6 +147,7 @@ in
       description = "Kitchenowl grocey list and recipe manager";
       requires = lib.optional (cfg.settings.db.type == "postgresql") "postgresql.service";
       after = lib.optional (cfg.settings.db.type == "postgresql") "postgresql.service";
+      wantedBy = [ "multi-user.target" ];
 
       environment = cfg.extra-settings // {
         PYTHONPATH = cfg.package.pythonPath;
