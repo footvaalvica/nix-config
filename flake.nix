@@ -7,7 +7,7 @@
   };
 
   outputs =
-    inputs@{
+    {
       self,
       nixpkgs,
       flake-utils,
@@ -62,6 +62,10 @@
               ;
             inputs = pkgsInputs;
           };
+        checks.kitchenowlTests = pkgs.callPackage ./tests.nix {
+          inherit self;
+        };
+
       }
     );
 }

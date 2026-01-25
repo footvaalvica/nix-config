@@ -7,3 +7,7 @@ build pkgs='':
     git add .
     nix build .#{{ pkgs }}
     @echo OK
+
+test:
+    git add .
+    nix flake check
