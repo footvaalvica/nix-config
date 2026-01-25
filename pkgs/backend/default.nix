@@ -46,7 +46,10 @@ let
         apscheduler
         python-dateutil
       ];
-      nativeBuildInputs = [ final.setuptools ];
+      nativeBuildInputs = [
+        final.setuptools
+        final.pytest-asyncio
+      ];
     };
     sqlite-icu = final.buildPythonPackage {
       pname = "sqlite-icu";
