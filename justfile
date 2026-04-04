@@ -16,3 +16,4 @@ build pkgs='':
 test:
     git add .
     nix flake check
+    @echo OK
