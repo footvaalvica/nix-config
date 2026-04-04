@@ -20,12 +20,12 @@
           inherit system;
         };
 
-        version = "0.7.6";
+        version = "0.7.7";
         src = pkgs.fetchFromGitHub {
           owner = "TomBursch";
           repo = "kitchenowl";
           rev = "v${version}";
-          hash = "sha256-zEwZYPbQQtb1yGiymE9TBMxqVEhin8GPd7yndj/Oow0=";
+          hash = "sha256-XdBlfjQxSBlct5HN4X5VbvLrxDwNWWNdI+ppgbZcaaw=";
         };
 
         inherit (nixpkgs) lib;
