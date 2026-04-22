@@ -1,3 +1,13 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json"
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"reviewers": ["@martin"],
+	"extends": ["config:recommended"],
+	"lockFileMaintenance": {
+		"enabled": true,
+		"extends": ["schedule:weekly"]
+	},
+	"nix": {
+		"enabled": true
+	}
 }
+
