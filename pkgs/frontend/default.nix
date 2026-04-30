@@ -2,12 +2,13 @@
 {
   pkgs,
   lib,
+  flutter,
   targetFlutterPlatform ? "web",
   src,
   version,
   ...
 }:
-pkgs.flutter.buildFlutterApplication (
+flutter.buildFlutterApplication (
   rec {
     pname = "kitchenowl-${targetFlutterPlatform}";
     inherit version src targetFlutterPlatform;
