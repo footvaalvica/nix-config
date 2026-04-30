@@ -10,7 +10,7 @@ let
   inherit version src;
 
   packageOverrides = final: prev: {
-    extruct = prev.extruct.overrideAttrs (oldAttrs: {
+    extruct = prev.extruct.overrideAttrs (_oldAttrs: {
       version = "0.17.0";
       src = pkgs.fetchFromGitHub {
         owner = "scrapinghub";

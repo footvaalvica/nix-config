@@ -4,13 +4,14 @@ This is a pure **Nix flake** that packages the [KitchenOwl](https://github.com/T
 self-hosted grocery/recipe app and provides a NixOS service module. There is no application source
 code here — only Nix packaging and module code.
 
----
+______________________________________________________________________
 
 ## Repository Layout
 
 ```
 flake.nix                  # Flake entrypoint: inputs, outputs, package wiring
 flake.lock                 # Pinned input hashes (do not edit by hand)
+treefmt.nix                # Formatter config (nixfmt, deadnix, biome, mdformat, just)
 justfile                   # Task runner — primary interface for all operations
 tests.nix                  # NixOS VM integration test
 pkgs/
@@ -22,52 +23,45 @@ services/
   default.nix              # NixOS service module (systemd, nginx, postgresql)
 ```
 
----
+______________________________________________________________________
 
 ## Build / Lint / Test Commands
 
-**All commands require `just` (task runner) and `nix` with flakes enabled.**
+**All commands require `just` and `nix` with flakes enabled.**
+
+> **Important:** `just build` and `just test` automatically run `git add .` first. Nix flakes only
+> see git-tracked files — always stage changes before building or testing.
 
 ```bash
-# List available recipes
-just
-
-# Build all packages (default = backend)
-just build
-
-# Build a specific package by flake output name
+just              # list available recipes
+just build        # build default package (backend)
 just build kitchenowl-web
 just build kitchenowl-backend
-
-# Run the full NixOS VM integration test suite
-just test
-
-# Generate a fetchFromGitHub block for a new KitchenOwl upstream version
-just fetch-src 0.7.9
+just test         # run NixOS VM integration tests
+just fetch-src 0.7.9  # generate fetchFromGitHub block for a new version
 ```
 
-> **Important:** Both `just build` and `just test` automatically run `git add .` before the Nix
-> command. This is intentional — Nix flakes only see files tracked by git, so untracked changes
-> would be silently ignored. Always stage your changes before building/testing.
-
-### Running checks directly (without `just`)
+### Formatting
 
 ```bash
-# Build a specific flake output (must stage first)
+nix fmt           # format all files (nixfmt, deadnix, biome, mdformat, just)
+```
+
+Formatting is enforced as `checks.formatting` in `nix flake check`. Always run `nix fmt` before
+committing.
+
+### Running checks directly
+
+```bash
 git add . && nix build .#kitchenowl-backend
 git add . && nix build .#kitchenowl-web
-
-# Run all checks (including VM test)
-git add . && nix flake check
-
-# Evaluate flake outputs without building (fast validation)
-nix flake show
+git add . && nix flake check   # runs formatting check + VM test
+nix flake show                 # evaluate outputs without building (fast)
 ```
 
 ### Running a single test
 
-There is only one test suite (`checks.kitchenowlTests` in `tests.nix`). There is no mechanism to
-run an individual test case in isolation — the entire VM test runs as a unit:
+There is only one test suite. There is no way to run an individual test case in isolation:
 
 ```bash
 git add . && nix build .#checks.x86_64-linux.kitchenowlTests
@@ -77,25 +71,23 @@ The test boots a NixOS VM, enables the `kitchenowl` module, and asserts that
 `kitchenowl-backend.socket`, `postgresql.service`, and `kitchenowl-backend.service` all become
 active.
 
----
+______________________________________________________________________
 
 ## Code Style Guidelines
 
-### General Formatting
+### Formatting (automated)
 
-- **Indent with 2 spaces.** No tabs.
-- **Opening braces on the same line** as the expression they belong to.
-- Trailing semicolons on all attribute set entries and `let` bindings.
-- Lines should be kept reasonably short; break long attribute sets and lists vertically.
-- No trailing whitespace.
+`treefmt.nix` configures the following formatters — run `nix fmt` and do not override them manually:
 
-The repo does not yet have an automated formatter configured (no `treefmt.toml`, `nixfmt`, or
-`.editorconfig`). Follow the style of existing files.
+| Tool | Scope |
+|---|---|
+| `nixfmt` | `.nix` files |
+| `deadnix` | `.nix` files (removes unused bindings) |
+| `biome` | JSON files (2-space indent, no trailing commas) |
+| `mdformat` | Markdown files (numbered lists) |
+| `just` | `justfile` |
 
 ### `let ... in` Blocks
-
-Always use `let ... in` for local bindings. Place `let` at the start of an expression and `in` on
-its own line at the same indentation level:
 
 ```nix
 let
@@ -109,8 +101,8 @@ in
 
 ### `inherit` Usage
 
-Use `inherit` to avoid `foo = foo;` repetition. When inheriting multiple names, format vertically
-with a trailing semicolon on its own line:
+Multi-name `inherit` and `inherit (attrset)` blocks use vertical formatting with a trailing
+semicolon on its own line:
 
 ```nix
 pkgsInputs = {
@@ -121,11 +113,7 @@ pkgsInputs = {
     version
     ;
 };
-```
 
-For `inherit (attrset)` destructuring at the top of `let` blocks:
-
-```nix
 let
   inherit (lib)
     mkEnableOption
@@ -137,52 +125,30 @@ let
 
 ### Imports
 
-Sub-files are imported as **functions** called with an attribute set:
+Sub-files are imported as functions called with an attribute set:
 
 ```nix
 backend = import ./pkgs/backend pkgsInputs;
 ```
 
-Each sub-file accepts a destructured attrset as its argument with `...` to absorb unknown keys:
+Each sub-file accepts a destructured attrset with `...` to absorb unknown keys:
 
 ```nix
 { pkgs, lib, src, version, ... }:
-let
-  ...
-in
-...
-```
-
-The NixOS module receives extra arguments beyond `pkgsInputs`:
-
-```nix
-import ./services {
-  inherit lib config pkgs backend web;
-  inputs = pkgsInputs;
-};
 ```
 
 ### Naming Conventions
 
 | Context | Convention | Examples |
 |---|---|---|
-| Nix attribute / option names | **kebab-case** | `data-dir`, `extra-settings`, `open-registration`, `settings-file` |
-| Local `let` bindings | **camelCase** | `pkgsInputs`, `packageOverrides`, `python3Packages`, `unixPath` |
-| Package/derivation names | **camelCase** | `backend`, `web`, `python3'` (prime suffix for overridden variant) |
-| Systemd unit names | **kebab-case** | `kitchenowl-backend.service`, `kitchenowl-backend.socket` |
-| Python `pname` values | **kebab-case** | `flask-basicauth`, `sqlite-icu`, `ingredient-parser-nlp` |
-| File and directory names | **kebab-case** | `pkgs/backend/`, `pkgs/frontend/`, `services/` |
-| NixOS `cfg` alias | always `cfg` | `cfg = config.services.kitchenowl;` (standard nixpkgs idiom) |
-| `http.*` sub-options | **camelCase** | `listenAddress`, following nixpkgs conventions for network options |
+| Nix attribute / option names | **kebab-case** | `data-dir`, `open-registration` |
+| Local `let` bindings | **camelCase** | `pkgsInputs`, `python3Packages` |
+| Package/derivation names | **camelCase** | `backend`, `web`, `python3'` |
+| Systemd unit names | **kebab-case** | `kitchenowl-backend.service` |
+| Python `pname` values | **kebab-case** | `flask-basicauth`, `sqlite-icu` |
+| NixOS `cfg` alias | always `cfg` | `cfg = config.services.kitchenowl;` |
 
 ### NixOS Module Structure
-
-Follow standard nixpkgs module conventions:
-
-1. Top-level argument: destructure `{ lib, config, pkgs, ... }:`
-2. `let` block with `inherit (lib) ...;` and `cfg = config.services.<name>;`
-3. `options.services.<name>` attrset with `mkEnableOption` / `mkOption` definitions
-4. `config = mkIf cfg.enable { ... };` for all config activation
 
 ```nix
 { lib, config, pkgs, ... }:
@@ -193,18 +159,12 @@ in
 {
   options.services.kitchenowl = {
     enable = mkEnableOption "KitchenOwl";
-    ...
   };
-  config = mkIf cfg.enable {
-    ...
-  };
+  config = mkIf cfg.enable { ... };
 }
 ```
 
 ### Python Package Overrides
-
-Custom/missing Python packages are defined as a `packageOverrides` overlay inside
-`pkgs/backend/default.nix`. Each package follows this pattern:
 
 ```nix
 packageOverrides = final: prev: {
@@ -219,58 +179,37 @@ packageOverrides = final: prev: {
 };
 ```
 
-- Use `rec` when `src` refers to `version` (e.g., `rev = version`).
-- Use `with final;` for `propagatedBuildInputs` lists; use explicit `final.foo` for single items.
-- Use `pkgs.fetchFromGitHub` for GitHub sources; `pkgs.fetchPypi` for PyPI.
-- Always include `pyproject = true;` for modern packaging.
-- Set `doCheck = false;` only when tests are genuinely broken/irrelevant.
+- Use `rec` when `src` references `version`.
+- Use `with final;` for multi-item input lists; `final.foo` for single items.
+- Always `pyproject = true;` for modern packaging.
+- `doCheck = false;` only when tests are genuinely broken.
 
 ### Source Hashes
 
-Always use `sha256-<base64>` format (SRI hashes):
+Always use SRI format — never the legacy `sha256 = "0..."` form:
 
 ```nix
 hash = "sha256-WVF0Wmjd4kxEzVzbZxUM6HasS7ddywVNZ6mwziEaNbA=";
 ```
 
-Never use the legacy `sha256 = "0..."` format.
-
-### Comments
-
-- Use `#` for inline comments.
-- Use `# NOTE:` or `# TODO:` prefixes for notable remarks or future work.
-- Attribute-level comments go on the line **above** the attribute, not inline, unless very short.
-
 ### `with` Usage
 
-Use `with pkgs;` / `with final;` only inside list contexts (e.g., `buildInputs`, `propagatedBuildInputs`).
-Do **not** use `with` at the top level of a `let` block — use `inherit` instead.
+Use `with pkgs;` / `with final;` only inside list contexts (`buildInputs`, `propagatedBuildInputs`).
+Never use `with` at the top level of a `let` block — use `inherit` instead.
 
----
+______________________________________________________________________
 
 ## Updating the Flake
 
-To upgrade KitchenOwl to a new upstream version:
-
 1. Run `just fetch-src <new-version>` to get the new `fetchFromGitHub` block.
 2. Update `version` and `src.hash` in `flake.nix`.
-3. Check the Flutter SDK requirement in the new upstream source:
-   ```bash
-   cat <kitchenowl-src>/kitchenowl/pubspec.yaml | grep -A3 'environment:'
-   ```
-   The `flutter:` line (e.g. `">=3.41.2"`) tells you which Flutter SDK is needed. The frontend
-   derivation receives Flutter via the `flutter` argument in `pkgsInputs` (currently
-   `pkgsUnstable.flutter341` from `nixpkgs-unstable`). If the requirement has jumped to a newer
-   major version, find the matching `flutterXYZ` package in `nixpkgs-unstable` and update
-   `flake.nix` accordingly. Check available versions with:
-   ```bash
-   nix search github:NixOS/nixpkgs/nixos-unstable flutter 2>/dev/null | grep 'flutter[0-9]'
-   ```
+3. Check the Flutter SDK requirement: `cat <src>/kitchenowl/pubspec.yaml | grep -A3 'environment:'`
+   The `flutter:` constraint (e.g. `">=3.41.2"`) determines which `flutterXYZ` package is needed
+   from `pkgsUnstable`. Update `flutter = pkgsUnstable.flutterXYZ` in `flake.nix` if needed.
+   Find available versions: `nix search github:NixOS/nixpkgs/nixos-unstable flutter | grep 'flutter[0-9]'`
 4. Update Python dependency hashes in `pkgs/backend/default.nix` as needed.
-5. Regenerate `pkgs/frontend/pubspec.lock.json` from the new upstream source:
-   ```bash
-   cat <kitchenowl-src>/kitchenowl/pubspec.lock | nix run nixpkgs#yj > pkgs/frontend/pubspec.lock.json
-   ```
-6. Run `just build` and `just test` to verify.
+5. Regenerate `pkgs/frontend/pubspec.lock.json`:
+   `cat <src>/kitchenowl/pubspec.lock | nix run nixpkgs#yj > pkgs/frontend/pubspec.lock.json`
+6. Run `nix fmt && just build && just test` to verify.
 
 Renovate bot runs weekly to update `flake.lock` automatically (see `renovate.json`).

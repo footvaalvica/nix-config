@@ -5,6 +5,10 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
+    treefmt-nix = {
+      url = "github:numtide/treefmt-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -13,6 +17,7 @@
       nixpkgs,
       nixpkgs-unstable,
       flake-utils,
+      treefmt-nix,
       ...
     }:
     flake-utils.lib.eachDefaultSystem (
@@ -42,6 +47,7 @@
 
         backend = import ./pkgs/backend pkgsInputs;
         web = import ./pkgs/frontend pkgsInputs;
+        treefmtEval = treefmt-nix.lib.evalModule pkgs ./treefmt.nix;
       in
       {
         packages = {
@@ -64,10 +70,13 @@
               ;
             inputs = pkgsInputs;
           };
-        checks.kitchenowlTests = pkgs.callPackage ./tests.nix {
-          inherit self;
+        # for `nix fmt`
+        formatter = treefmtEval.config.build.wrapper;
+        # for `nix flake check`
+        checks = {
+          formatting = treefmtEval.config.build.check self;
+          kitchenowlTests = pkgs.callPackage ./tests.nix { inherit self; };
         };
-
       }
     );
 }

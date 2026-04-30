@@ -17,3 +17,7 @@ test:
     git add .
     nix flake check
     @echo OK
+
+# Format code
+fmt:
+    nix fmt
