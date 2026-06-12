@@ -1,7 +1,6 @@
 # modified from https://cyberchaos.dev/kloenk/nix/-/blob/main/pkgs/kitchenowl/backend.nix
 {
   pkgs,
-  lib,
   src,
   version,
   ...
@@ -69,23 +68,6 @@ let
         sqlite
       ];
     };
-    ingredient-parser-nlp = final.buildPythonPackage {
-      pname = "ingredient-parser-nlp";
-      version = "1.0.0";
-      src = pkgs.fetchFromGitHub {
-        owner = "strangetom";
-        repo = "ingredient-parser";
-        rev = "1.0.0";
-        hash = "sha256-xylOF8oQsreZ785pcMgMXja8oR4kJrPaibP4bRbrz8c=";
-      };
-      nativeBuildInputs = [ final.setuptools ];
-      propagatedBuildInputs = with final; [
-        nltk
-        pint
-        python-crfsuite
-      ];
-      pyproject = true;
-    };
     mlextend = final.buildPythonPackage {
       pname = "mlextend";
       version = "0.23.1";
@@ -130,6 +112,7 @@ let
       };
       pyproject = true;
       nativeBuildInputs = [ final.setuptools-scm ];
+      buildInputs = [ pkgs.libxcrypt ];
     };
     uwsgi-tools = final.buildPythonPackage rec {
       pname = "uwsgi-tools";
@@ -143,60 +126,9 @@ let
       pyproject = true;
       nativeBuildInputs = [ final.setuptools ];
     };
-    pyjwt = final.buildPythonPackage rec {
-      pname = "pyjwt";
-      version = "2.9.0";
-      src = pkgs.fetchFromGitHub {
-        owner = "jpadilla";
-        repo = "pyjwt";
-        tag = version;
-        hash = "sha256-z1sqaSeign0ZDFcg94cli0fIVBxcK14VUlgP+mSaxRA=";
-      };
-      pyproject = true;
-      nativeBuildInputs = with final; [ setuptools ];
-      propagatedBuildInputs = [ ];
-      optional-dependencies.crypto = with final; [ cryptography ];
-      nativeCheckInputs = with final; [ pytestCheckHook ] ++ (lib.concatAttrValues optional-dependencies);
-
-      disabledTests = [
-        # requires internet connection
-        "test_get_jwt_set_sslcontext_default"
-      ];
-      passthru.tests = {
-        oauthlib = final.oauthlib;
-      };
-
-      doCheck = false;
-    };
-    flask-jwt-extended = final.buildPythonPackage rec {
-      pname = "flask-jwt-extended";
-      version = "4.7.1";
-      pyproject = true;
-
-      src = pkgs.fetchPypi {
-        pname = "flask_jwt_extended";
-        inherit version;
-        hash = "sha256-gIXWdXUFtvMpGiY4yE0gfo8K0N5mLR9Gqi935ligyXY=";
-      };
-
-      build-system = [ final.setuptools ];
-
-      dependencies = with final; [
-        flask
-        pyjwt
-        python-dateutil
-        werkzeug
-      ];
-
-      optional-dependencies.asymmetric_crypto = with final; [ cryptography ];
-
-      nativeCheckInputs = [ ] ++ lib.concatAttrValues optional-dependencies;
-
-      pythonImportsCheck = [ ];
-    };
   };
 
-  python3' = pkgs.python312.override { inherit packageOverrides; };
+  python3' = pkgs.python314.override { inherit packageOverrides; };
   python3Packages = python3'.pkgs;
 in
 python3Packages.buildPythonApplication rec {
@@ -241,9 +173,9 @@ python3Packages.buildPythonApplication rec {
     pandas
     prometheus-flask-exporter
     psycopg2-binary
-    pyjwt
     recipe-scrapers
     requests
+    requests-hardened
     setuptools
     sqlite-icu
     uwsgi

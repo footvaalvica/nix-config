@@ -2,7 +2,7 @@
   description = "KitchenOwl flake";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
     treefmt-nix = {
@@ -26,12 +26,12 @@
         pkgs = import nixpkgs { inherit system; };
         pkgsUnstable = import nixpkgs-unstable { inherit system; };
 
-        version = "0.7.8";
+        version = "0.7.9";
         src = pkgs.fetchFromGitHub {
           owner = "TomBursch";
           repo = "kitchenowl";
           rev = "v${version}";
-          hash = "sha256-WVF0Wmjd4kxEzVzbZxUM6HasS7ddywVNZ6mwziEaNbA=";
+          hash = "sha256-blSxBxplZR0LdyptDqg6L6gCK59t5TS+6ykrltoHsWY=";
         };
 
         inherit (nixpkgs) lib;

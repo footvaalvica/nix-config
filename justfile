@@ -21,3 +21,7 @@ test:
 # Format code
 fmt:
     nix fmt
+
+# Update flake inputs
+update:
+    nix flake update
