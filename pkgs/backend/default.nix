@@ -126,6 +126,16 @@ let
       pyproject = true;
       nativeBuildInputs = [ final.setuptools ];
     };
+    ingredient-parser-nlp = prev.ingredient-parser-nlp.overrideAttrs (oldAttrs: {
+      postPatch = (oldAttrs.postPatch or "") + ''
+        # Disable automatic NLTK resource download on import
+        # The NLTK_DATA environment variable will be set by the service
+        if [ -f ingredient_parser/en/_utils.py ]; then
+          sed -i 's/download_nltk_resources()/pass  # download_nltk_resources()/' \
+            ingredient_parser/en/_utils.py
+        fi
+      '';
+    });
   };
 
   python3' = pkgs.python314.override { inherit packageOverrides; };
