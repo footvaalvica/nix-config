@@ -2,7 +2,7 @@
 
 pkgs.testers.runNixOSTest {
   name = "Services start";
-  containers =
+  nodes =
     let
       mkMachineWithService = service: {
         imports = [

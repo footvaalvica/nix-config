@@ -152,13 +152,15 @@ in
       environment = cfg.extra-settings // {
         PYTHONPATH = cfg.package.pythonPath;
         STORAGE_PATH = cfg.data-dir;
-        NLTK_DATA = lib.mkIf cfg.settings.use-natural-language (
-          pkgs.symlinkJoin {
-            # natural language toolkit
-            name = "kitchenowl-nltk-data";
-            paths = cfg.package.nltkData;
-          }
-        );
+        NLTK_DATA =
+          let
+            nltkPath = pkgs.symlinkJoin {
+              # natural language toolkit data
+              name = "kitchenowl-nltk-data";
+              paths = cfg.package.nltkData;
+            };
+          in
+          if cfg.settings.use-natural-language then nltkPath else "${cfg.data-dir}/nltk_data";
       };
       serviceConfig = {
         Type = "notify";
@@ -169,6 +171,7 @@ in
         StateDirectory = "kitchenowl";
         ExecStartPre = pkgs.writeShellScript "kitchenowl-pre-start" ''
           mkdir -p ${cfg.data-dir}/upload
+          mkdir -p ${cfg.data-dir}/nltk_data
 
           ${cfg.package.python3Packages.python}/bin/python3 -m flask \
             --app ${cfg.package}/opt/kitchenowl/wsgi.py \
