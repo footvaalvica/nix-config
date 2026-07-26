@@ -26,12 +26,12 @@
         pkgs = import nixpkgs { inherit system; };
         pkgsUnstable = import nixpkgs-unstable { inherit system; };
 
-        version = "0.7.9";
+        version = "0.7.10";
         src = pkgs.fetchFromGitHub {
           owner = "TomBursch";
           repo = "kitchenowl";
           rev = "v${version}";
-          hash = "sha256-blSxBxplZR0LdyptDqg6L6gCK59t5TS+6ykrltoHsWY=";
+          hash = "sha256-py8jNOGtrybbifoIlecq3NCZrIMejYkWgeF+pabvycg=";
         };
 
         inherit (nixpkgs) lib;
@@ -42,7 +42,7 @@
             src
             version
             ;
-          flutter = pkgsUnstable.flutter341;
+          flutter = pkgsUnstable.flutter344;
         };
 
         backend = import ./pkgs/backend pkgsInputs;
