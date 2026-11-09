@@ -20,13 +20,29 @@
       treefmt-nix,
       ...
     }:
-    flake-utils.lib.eachDefaultSystem (
+    let
+      # Upstream KitchenOwl version.
+      version = "0.8.1";
+      # Flake-only releases on top of this upstream version; 0 is the first one.
+      revision = 0;
+      flakeVersion = if revision == 0 then version else "${version}-${toString revision}";
+    in
+    {
+      # Release metadata; tags are v${flakeVersion}. See `just release`.
+      releaseInfo = {
+        inherit
+          version
+          revision
+          flakeVersion
+          ;
+      };
+    }
+    // flake-utils.lib.eachDefaultSystem (
       system:
       let
         pkgs = import nixpkgs { inherit system; };
         pkgsUnstable = import nixpkgs-unstable { inherit system; };
 
-        version = "0.8.1";
         src = pkgs.fetchFromGitHub {
           owner = "TomBursch";
           repo = "kitchenowl";

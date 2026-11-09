@@ -28,6 +28,8 @@ update-version version:
     echo "=== Updating flake.nix ==="
     sed -i 's/version = "[0-9.]\+";/version = "'"$VERSION"'";/' flake.nix
     sed -i "s|hash = \"sha256-[^\"]*\";|hash = \"$HASH\";|" flake.nix
+    # A new upstream version starts a new release line.
+    sed -i 's/^\( *\)revision = [0-9]\+;/\1revision = 0;/' flake.nix
 
     echo "=== Regenerating pubspec.lock.json ==="
     nix run nixpkgs#curl -- -sL \
@@ -67,3 +69,48 @@ fmt:
 # Update flake inputs
 update:
     nix flake update
+
+# Tag the current commit as a release and push the tag
+release:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    if [[ -n "$(git status --porcelain)" ]]; then
+      echo "error: working tree is dirty; commit or stash your changes first" >&2
+      exit 1
+    fi
+
+    git fetch --quiet origin --tags
+    if [[ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]]; then
+      echo "error: HEAD is not at origin/main; push or pull first" >&2
+      exit 1
+    fi
+
+    VERSION=$(nix eval --raw .#releaseInfo.flakeVersion)
+    TAG="v$VERSION"
+
+    if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+      echo "error: tag $TAG already exists; run 'just release-bump' first" >&2
+      exit 1
+    fi
+
+    UPSTREAM=$(nix eval --raw .#releaseInfo.version)
+    REVISION=$(nix eval --json .#releaseInfo.revision)
+
+    git tag -a "$TAG" -m "KitchenOwl v$UPSTREAM (flake revision $REVISION)"
+    git push origin "$TAG"
+    echo "✓ Tagged and pushed $TAG"
+
+# Bump the packaging revision for the next flake-only release
+release-bump:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    REVISION=$(nix eval --json .#releaseInfo.revision)
+    sed -i "s/^\( *\)revision = $REVISION;/\1revision = $((REVISION + 1));/" flake.nix
+    nix fmt
+
+    VERSION=$(nix eval --raw .#releaseInfo.flakeVersion)
+    git add flake.nix
+    git commit -m "chore(release): v$VERSION"
+    echo "✓ Prepared v$VERSION; run 'just release' to tag and push it"
