@@ -1,6 +1,7 @@
 # modified from https://cyberchaos.dev/kloenk/nix/-/blob/main/pkgs/kitchenowl/backend.nix
 {
   pkgs,
+  lib,
   src,
   version,
   ...
@@ -126,6 +127,27 @@ let
       pyproject = true;
       nativeBuildInputs = [ final.setuptools ];
     };
+    sqlalchemy = prev.sqlalchemy.overridePythonAttrs (oldAttrs: rec {
+      version = "2.1.8";
+      src = pkgs.fetchFromGitHub {
+        owner = "sqlalchemy";
+        repo = "sqlalchemy";
+        tag = "rel_${lib.replaceStrings [ "." ] [ "_" ] version}";
+        hash = "sha256-azDNNsWfL36jZusWs0AhCDYE6lYleNZjN+ycQ1jwArM=";
+      };
+      # nixpkgs ships Cython 3.2, which is sufficient to build 2.1.8.
+      postPatch = (oldAttrs.postPatch or "") + ''
+        sed -i 's/cython>=3\.3/cython>=3.2/' pyproject.toml
+      '';
+      # test/ext/mypy was removed in 2.1.x; keep the remaining exclusions.
+      disabledTestPaths = [
+        "test/typing"
+        "test/aaa_profiling"
+      ];
+      # This test imports the Cython shadow modules, which need Cython >= 3.3;
+      # nixpkgs ships 3.2.
+      disabledTests = [ "test_load_uncompiled_module" ];
+    });
     ingredient-parser-nlp = prev.ingredient-parser-nlp.overrideAttrs (oldAttrs: {
       postPatch = (oldAttrs.postPatch or "") + ''
         # Disable automatic NLTK resource download on import
@@ -172,6 +194,7 @@ python3Packages.buildPythonApplication rec {
     flask-socketio
     flask-sqlalchemy
     gevent
+    html-text
     ingredient-parser-nlp
     lark
     litellm
@@ -181,13 +204,18 @@ python3Packages.buildPythonApplication rec {
     numpy
     oic
     pandas
+    pillow
+    prometheus-client
     prometheus-flask-exporter
+    psycopg
     psycopg2-binary
     recipe-scrapers
     requests
     requests-hardened
     setuptools
+    sqlalchemy
     sqlite-icu
+    tqdm
     uwsgi
     uwsgi-tools
     werkzeug
@@ -195,7 +223,10 @@ python3Packages.buildPythonApplication rec {
 
   passthru = {
     pythonPath = python3Packages.makePythonPath propagatedBuildInputs;
-    nltkData = with pkgs.nltk-data; [ averaged-perceptron-tagger ];
+    nltkData = with pkgs.nltk-data; [
+      averaged-perceptron-tagger
+      averaged-perceptron-tagger-eng
+    ];
     inherit python3Packages;
   };
 }
