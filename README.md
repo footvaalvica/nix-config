@@ -96,5 +96,5 @@ then `just release`.
 Pin a release from another flake with:
 
 ```nix
-inputs.kitchenowl.url = "git+https://code.martials.no/martin/kitchenowl-flake?ref=v0.8.1";
+inputs.kitchenowl.url = "git+https://code.martials.no/Personal/kitchenowl-flake?ref=v0.8.1";
 ```
