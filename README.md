@@ -45,6 +45,35 @@ Add to your config
 
 ```
 
+## Time zone
+
+The backend's scheduler (APScheduler) and Celery worker resolve the host's local time zone through
+[`tzlocal`](https://github.com/regebro/tzlocal), which reads `TZ`, `/etc/timezone`, and
+`/etc/localtime`. On a host where none of these is configured — the default when a NixOS system
+leaves `time.timeZone` unset — time zone resolution falls back to UTC and the backend logs this on
+every start:
+
+```text
+UserWarning: Can not find any timezone configuration, defaulting to UTC.
+```
+
+Scheduled jobs then run on UTC. Set the system time zone to fix it for KitchenOwl and every other
+service on the host:
+
+```nix
+{
+  time.timeZone = "Europe/Oslo";
+}
+```
+
+If the host has to stay on UTC, set the time zone for the backend only:
+
+```nix
+{
+  services.kitchenowl.extra-settings.TZ = "Europe/Oslo";
+}
+```
+
 ## Releases
 
 Two versions are tracked in `flake.nix`:
