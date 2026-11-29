@@ -14,6 +14,7 @@
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
     ./network-filesystems.nix
+    ./syncthing-server.nix
     ../../profiles/server.nix
     ../../profiles/desktop.nix
     ../../profiles/default.nix
