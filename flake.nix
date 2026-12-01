@@ -22,7 +22,7 @@
     }:
     let
       # Upstream KitchenOwl version.
-      version = "0.8.1";
+      version = "0.9.1";
       # Flake-only releases on top of this upstream version; 0 is the first one.
       revision = 0;
       flakeVersion = if revision == 0 then version else "${version}-${toString revision}";
@@ -47,7 +47,7 @@
           owner = "TomBursch";
           repo = "kitchenowl";
           rev = "v${version}";
-          hash = "sha256-pDFao2qVwUxXwdmo0aViTZvMZxUofiwNUkEuosWsyQA=";
+          hash = "sha256-JKVdgsMpeAxMf6gZFnYPlvn1NGj91G+P9MgzAsxhyQQ=";
         };
 
         inherit (nixpkgs) lib;
@@ -58,7 +58,7 @@
             src
             version
             ;
-          flutter = import ./pkgs/flutter { inherit pkgsUnstable; };
+          flutter = pkgsUnstable.flutter;
         };
 
         backend = import ./pkgs/backend pkgsInputs;

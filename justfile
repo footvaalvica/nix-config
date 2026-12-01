@@ -22,8 +22,8 @@ update-version version:
       "https://raw.githubusercontent.com/TomBursch/kitchenowl/v$VERSION/kitchenowl/pubspec.yaml" \
       | grep "flutter:" | grep -oP '">=\K[^"]+')
     echo "KitchenOwl v$VERSION requires Flutter >= $FLUTTER_REQ"
-    echo "⚠  Verify that pkgsUnstable.flutterXYZ satisfies this constraint"
-    echo "   Update 'flutter = pkgsUnstable.flutterXYZ' in flake.nix if needed"
+    echo "⚠  Verify that pkgsUnstable.flutter satisfies this constraint"
+    echo "   Run 'nix flake update nixpkgs-unstable' if it does not"
 
     echo "=== Updating flake.nix ==="
     sed -i 's/version = "[0-9.]\+";/version = "'"$VERSION"'";/' flake.nix

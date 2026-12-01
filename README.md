@@ -87,6 +87,7 @@ Tags combine both, so a release can be pinned precisely:
 |---|---|
 | `v0.8.1` | First release packaging KitchenOwl 0.8.1 |
 | `v0.8.1-1` | First flake-only release on top of 0.8.1 |
+| `v0.9.1` | First release packaging KitchenOwl 0.9.1 |
 
 To cut a release, run `just release`, which verifies the tree is clean and at
 `origin/main`, creates an annotated tag for `flakeVersion`, and pushes it. After a
@@ -96,5 +97,5 @@ then `just release`.
 Pin a release from another flake with:
 
 ```nix
-inputs.kitchenowl.url = "git+https://code.martials.no/Personal/kitchenowl-flake?ref=v0.8.1";
+inputs.kitchenowl.url = "git+https://code.martials.no/Personal/kitchenowl-flake?ref=refs/tags/v0.9.1";
 ```

@@ -204,10 +204,13 @@ ______________________________________________________________________
 1. Run `just fetch-src <new-version>` to get the new `fetchFromGitHub` block.
 2. Update `version` and `src.hash` in `flake.nix`.
 3. Check the Flutter SDK requirement: `cat <src>/kitchenowl/pubspec.yaml | grep -A3 'environment:'`
-   The `flutter:` constraint (e.g. `">=3.41.2"`) determines which `flutterXYZ` package is needed
-   from `pkgsUnstable`. Update `flutter = pkgsUnstable.flutterXYZ` in `flake.nix` if needed.
-   Find available versions: `nix search github:NixOS/nixpkgs/nixos-unstable flutter | grep 'flutter[0-9]'`
-4. Update Python dependency hashes in `pkgs/backend/default.nix` as needed.
+   The `flutter:` constraint (e.g. `">=3.50.1"`) must be satisfied by `pkgsUnstable.flutter`
+   (configured in `flake.nix`). If it is not, run `nix flake update nixpkgs-unstable` and check
+   `nix eval --raw github:NixOS/nixpkgs/nixos-unstable#flutter.version`. Only add a versioned
+   overlay under `pkgs/flutter/` if nixpkgs-unstable cannot satisfy the constraint.
+4. Update Python dependencies in `pkgs/backend/default.nix` to match `backend/pyproject.toml`
+   upstream, adding overrides and hashes for packages nixpkgs does not ship at the required
+   version.
 5. Regenerate `pkgs/frontend/pubspec.lock.json`:
    `cat <src>/kitchenowl/pubspec.lock | nix run nixpkgs#yj > pkgs/frontend/pubspec.lock.json`
 6. Run `nix fmt && just build && just test` to verify.
