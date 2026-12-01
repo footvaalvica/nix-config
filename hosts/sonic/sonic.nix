@@ -67,6 +67,7 @@
       "transmission"
       "reaper"
       "chatgpt"
+      "cloudflare-warp"
       "moonlight"
       "ghostty"
       "utm"
