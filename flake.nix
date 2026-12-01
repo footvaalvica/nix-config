@@ -24,7 +24,7 @@
       # Upstream KitchenOwl version.
       version = "0.9.1";
       # Flake-only releases on top of this upstream version; 0 is the first one.
-      revision = 0;
+      revision = 1;
       flakeVersion = if revision == 0 then version else "${version}-${toString revision}";
     in
     {
