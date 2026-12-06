@@ -145,7 +145,6 @@ in {
   };
 
   systemd.services.continuwuity = {
-    unitConfig.RequiresMountsFor = "/mnt/matrix-media";
     serviceConfig.BindPaths = [
       "/mnt/matrix-media:/var/lib/continuwuity/media"
     ];
