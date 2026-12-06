@@ -224,6 +224,8 @@ in {
     keyFile = livekitKeyFile;
   };
 
+  systemd.services.lk-jwt-service.environment.LIVEKIT_FULL_ACCESS_HOMESERVERS = fqdn;
+
   services.maubot = {
     enable = true;
     plugins = [maubotSonglinkPlugin];

@@ -12,6 +12,9 @@
         "username=${secrets.smb.username}"
         "password=${secrets.smb.password}"
         "x-systemd.automount"
+        "noauto"
+        "nofail"
+        "x-systemd.wants=network-online.target"
         "x-systemd.mount-timeout=30s"
         "rw"
         "mfsymlinks"
@@ -86,6 +89,7 @@ in {
     fsType = "nfs";
     options = [
       "noauto"
+      "nofail"
       "x-systemd.automount"
       "x-systemd.idle-timeout=60"
       "x-systemd.device-timeout=5s"
@@ -101,6 +105,7 @@ in {
     fsType = "nfs";
     options = [
       "noauto"
+      "nofail"
       "x-systemd.automount"
       "x-systemd.idle-timeout=60"
       "x-systemd.device-timeout=5s"
