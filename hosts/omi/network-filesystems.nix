@@ -1,4 +1,39 @@
-{secrets, ...}: {
+{
+  lib,
+  pkgs,
+  secrets,
+  ...
+}: let
+  nasShare = share: options: {
+    device = "//192.168.1.250/Mateus/${share}";
+    fsType = "cifs";
+    options =
+      [
+        "username=${secrets.smb.username}"
+        "password=${secrets.smb.password}"
+        "x-systemd.automount"
+        "x-systemd.mount-timeout=30s"
+        "rw"
+        "mfsymlinks"
+        "seal"
+        "dir_mode=0777"
+      ]
+      ++ options;
+  };
+
+  userOwnership = ["uid=1000" "gid=100" "file_mode=0777"];
+
+  withNasShares = paths: {
+    # Let the service reach ExecStartPre even if a mount job fails, so systemd
+    # can retry the service and its mount jobs when the NAS is slow to start.
+    unitConfig.WantsMountsFor = lib.concatStringsSep " " paths;
+    serviceConfig = {
+      ExecStartPre = lib.mkBefore (map (path: "${pkgs.util-linux}/bin/findmnt --noheadings --types cifs --mountpoint ${path}") paths);
+      Restart = lib.mkDefault "on-failure";
+      RestartSec = lib.mkForce "15s";
+    };
+  };
+in {
   # mount network drive as local drive for backups, and cache it as well
   services.cachefilesd = {
     enable = true;
@@ -9,114 +44,32 @@
     '';
   };
 
-  fileSystems."/mnt/nextcloud" = {
-    device = "//192.168.1.250/Mateus/NextCloud";
-    fsType = "cifs";
-    options = [
-      "username=${secrets.smb.username}"
-      "password=${secrets.smb.password}"
-      "fsc"
-      "x-systemd.automount"
-      "noauto"
-      "x-systemd.idle-timeout=60"
-      "x-systemd.device-timeout=5s"
-      "x-systemd.mount-timeout=5s"
-      "rw"
-      "mfsymlinks"
-      "seal"
-      "uid=33"
-      "gid=0"
-      "file_mode=0777"
-      "dir_mode=0777"
-    ];
-  };
+  fileSystems."/mnt/nextcloud" = nasShare "NextCloud" [
+    "fsc"
+    "file_mode=0777"
+    "uid=33"
+    "gid=0"
+  ];
 
-  fileSystems."/mnt/immich" = {
-    device = "//192.168.1.250/Mateus/Immich";
-    fsType = "cifs";
-    options = [
-      "username=${secrets.smb.username}"
-      "password=${secrets.smb.password}"
-      "fsc"
-      "x-systemd.automount"
-      "noauto"
-      "x-systemd.idle-timeout=60"
-      "x-systemd.device-timeout=5s"
-      "x-systemd.mount-timeout=5s"
-      "rw"
-      "mfsymlinks"
-      "seal"
-      "uid=1000"
-      "gid=100"
-      "file_mode=0777"
-      "dir_mode=0777"
-    ];
-  };
+  fileSystems."/mnt/immich" = nasShare "Immich" (["fsc"] ++ userOwnership);
 
-  fileSystems."/mnt/matrix-media" = {
-    device = "//192.168.1.250/Mateus/Matrix";
-    fsType = "cifs";
-    options = [
-      "username=${secrets.smb.username}"
-      "password=${secrets.smb.password}"
-      "fsc"
-      "x-systemd.automount"
-      "noauto"
-      "x-systemd.idle-timeout=60"
-      "x-systemd.device-timeout=5s"
-      "x-systemd.mount-timeout=5s"
-      "rw"
-      "mfsymlinks"
-      "seal"
-      "uid=0"
-      "gid=0"
-      "file_mode=0666"
-      "dir_mode=0777"
-    ];
-  };
+  fileSystems."/mnt/matrix-media" = nasShare "Matrix" [
+    "fsc"
+    "uid=0"
+    "gid=0"
+    "file_mode=0666"
+  ];
 
-  fileSystems."/mnt/borg" = {
-    device = "//192.168.1.250/Mateus/Backup/";
-    fsType = "cifs";
-    options = [
-      "username=${secrets.smb.username}"
-      "password=${secrets.smb.password}"
-      "x-systemd.automount"
-      "noauto"
-      "x-systemd.idle-timeout=60"
-      "x-systemd.device-timeout=5s"
-      "x-systemd.mount-timeout=5s"
-      "rw"
-      "mfsymlinks"
-      "seal"
-      "uid=1000"
-      "gid=100"
-      "file_mode=0777"
-      "dir_mode=0777"
-    ];
-  };
+  fileSystems."/mnt/borg" = nasShare "Backup/" userOwnership;
+  fileSystems."/mnt/syncthing" = nasShare "Syncthing/" userOwnership;
 
-  fileSystems."/mnt/syncthing" = {
-    device = "//192.168.1.250/Mateus/Syncthing/";
-    fsType = "cifs";
-    options = [
-      "username=${secrets.smb.username}"
-      "password=${secrets.smb.password}"
-      "x-systemd.automount"
-      "noauto"
-      "x-systemd.idle-timeout=60"
-      "x-systemd.device-timeout=5s"
-      "x-systemd.mount-timeout=5s"
-      "rw"
-      "mfsymlinks"
-      "seal"
-      "uid=1000"
-      "gid=100"
-      "file_mode=0777"
-      "dir_mode=0777"
-    ];
+  systemd.services = {
+    borgbackup-repo-musicbackup = withNasShares ["/mnt/borg"];
+    syncthing = withNasShares ["/mnt/syncthing"];
+    continuuwuity = withNasShares ["/mnt/matrix-media"];
+    docker-nextcloud-aio-mastercontainer = withNasShares ["/mnt/nextcloud"];
+    docker-immich_server = withNasShares ["/mnt/immich" "/mnt/nextcloud"];
   };
-
 
   services.borgbackup = {
     repos."musicbackup" = {
