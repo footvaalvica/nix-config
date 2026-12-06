@@ -1,0 +1,15 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: kitchenowl-flake
+  title: Personal/kitchenowl-flake
+  description: "KitchenOwl is a smart grocery list and recipe manager. Flake for Nixos for running backend and frontend"
+  annotations:
+    gitea.com/project-slug: Personal/kitchenowl-flake
+  links:
+    - title: Forgejo repository
+      url: https://code.martials.no/Personal/kitchenowl-flake
+spec:
+  type: library
+  owner: user:default/martin
+  lifecycle: production
