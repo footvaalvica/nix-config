@@ -7,6 +7,12 @@
 }: let
   immichHost = "photos.footvaalvica.com";
   immichVersion = "v3.4.2";
+  waitForPostgres = pkgs.writeShellScript "immich-wait-for-postgres" ''
+    echo "Waiting for Immich PostgreSQL to accept TCP connections (up to 60 seconds)"
+    until docker exec immich_postgres pg_isready -q -h database -p 5432 -t 2 2>/dev/null; do
+      ${pkgs.coreutils}/bin/sleep 1
+    done
+  '';
 in {
   # Create a variable for the current immich version
   # Caddy config for Immich
@@ -205,6 +211,8 @@ in {
   };
   systemd.services."docker-immich_server" = {
     serviceConfig = {
+      # The Docker service can be active before PostgreSQL starts accepting connections.
+      ExecStartPre = lib.mkAfter ["${pkgs.coreutils}/bin/timeout 60s ${waitForPostgres}"];
       Restart = lib.mkOverride 90 "always";
       RestartMaxDelaySec = lib.mkOverride 90 "1m";
       RestartSec = lib.mkOverride 90 "100ms";
