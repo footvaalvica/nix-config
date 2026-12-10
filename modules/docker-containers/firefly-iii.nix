@@ -340,6 +340,8 @@
   # Networks
   systemd.services."docker-network-firefly-iii-data-importer_firefly_iii" = {
     path = [pkgs.docker];
+    requires = ["docker.service"];
+    after = ["docker.service"];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
@@ -355,6 +357,8 @@
   # Volumes
   systemd.services."docker-volume-firefly-iii_firefly_iii_db" = {
     path = [pkgs.docker];
+    requires = ["docker.service"];
+    after = ["docker.service"];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
@@ -367,6 +371,8 @@
   };
   systemd.services."docker-volume-firefly-iii_firefly_iii_upload" = {
     path = [pkgs.docker];
+    requires = ["docker.service"];
+    after = ["docker.service"];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;

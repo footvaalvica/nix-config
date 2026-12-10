@@ -168,6 +168,8 @@
   # Networks
   systemd.services."docker-network-overleaf_default" = {
     path = [pkgs.docker];
+    requires = ["docker.service"];
+    after = ["docker.service"];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
