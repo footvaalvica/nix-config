@@ -5,19 +5,24 @@
   secrets,
   ...
 }: let
+  immichHost = "photos.footvaalvica.com";
   immichVersion = "v3.4.2";
 in {
   # Create a variable for the current immich version
   # Caddy config for Immich
   services.caddy = {
     enable = true;
-    virtualHosts."photos.footvaalvica.com".extraConfig = ''
+    virtualHosts.${immichHost}.extraConfig = ''
       reverse_proxy localhost:2283
     '';
     acmeCA = "https://acme-v02.api.letsencrypt.org/directory";
   };
 
-  services.cloudflare-ddns.domains = ["photos.footvaalvica.com"];
+  services.cloudflare-ddns = {
+    domains = [immichHost];
+    # Bypass Cloudflare's upload limits. Set existing records to DNS only in Cloudflare.
+    proxied = "!is(${immichHost})";
+  };
 
   # Runtime
   virtualisation.docker = {

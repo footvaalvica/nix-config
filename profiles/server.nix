@@ -68,7 +68,7 @@
 
   services.cloudflare-ddns = {
     enable = true;
-    proxied = "true";
+    proxied = lib.mkDefault "true";
     updateOnStart = false;
     provider.ipv6 = "none";
     detectionTimeout = "10s";
