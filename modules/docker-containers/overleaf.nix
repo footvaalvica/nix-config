@@ -195,6 +195,7 @@
   # Backup service
   systemd.services.overleaf-db-backup = {
     description = "Backup Overleaf database to /mnt/backup/overleaf daily";
+    before = ["docker-image-update.service"];
     script = ''
       set -e
       TIMESTAMP=$(${pkgs.coreutils}/bin/date +%Y%m%d_%H%M%S)

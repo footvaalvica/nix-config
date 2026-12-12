@@ -30,6 +30,8 @@
   # Containers
   virtualisation.oci-containers.containers."nextcloud-aio-mastercontainer" = {
     image = "nextcloud/all-in-one:latest";
+    # AIO coordinates its own updates, including its mastercontainer.
+    autoUpdate = false;
     environment = {
       "APACHE_PORT" = "11000";
       "APACHE_IP_BINDING" = "127.0.0.1";
