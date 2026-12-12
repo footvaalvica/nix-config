@@ -107,5 +107,6 @@
     curl
     kdePackages.filelight
     borgbackup
+    ghostty.terminfo # Support SSH sessions from Ghostty, including sudo.
   ];
 }
