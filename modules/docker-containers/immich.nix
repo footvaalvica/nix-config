@@ -33,20 +33,28 @@ in {
 
   # Run the script every day at 3:00 AM as root
   systemd.services."immich_backup_script" = {
+    # Pull in both network mounts on each attempt, but allow the preflight
+    # checks to fail and trigger a retry if either server is unavailable.
+    unitConfig.WantsMountsFor = "/mnt/immich_backup /mnt/immich";
+    wants = ["docker-immich_postgres.service"];
+    after = ["docker-immich_postgres.service"];
+    path = [pkgs.docker pkgs.borgbackup];
     script = ''
-      /bin/sh -lc 'cd /mnt/immich_backup'
-      /bin/sh -lc 'cd ~'
-      /bin/sh -lc 'cd /mnt/immich'
-      /bin/sh -lc 'cd ~'
-      /bin/sh -lc 'docker exec -t immich_postgres pg_dumpall --clean --if-exists --username=postgres > /home/mateusp/ImmichDB/database-backup/immich-database.sql'
-      /bin/sh -lc 'borg create /mnt/immich_backup/immich-borg::{now} /home/mateusp/ImmichDB/database-backup/immich-database.sql'
-      /bin/sh -lc 'borg create /mnt/immich_backup/immich-borg::{now} /mnt/immich/Library --exclude /mnt/immich/Library/thumbs/ --exclude /mnt/immich/Library/encoded-video/'
-      /bin/sh -lc 'borg prune --keep-weekly=4 --keep-monthly=3 /mnt/immich_backup/immich-borg'
-      /bin/sh -lc 'borg compact /mnt/immich_backup/immich-borg'
+      docker exec -t immich_postgres pg_dumpall --clean --if-exists --username=postgres > /home/mateusp/ImmichDB/database-backup/immich-database.sql
+      borg create /mnt/immich_backup/immich-borg::{now} /home/mateusp/ImmichDB/database-backup/immich-database.sql
+      borg create /mnt/immich_backup/immich-borg::{now} /mnt/immich/Library --exclude /mnt/immich/Library/thumbs/ --exclude /mnt/immich/Library/encoded-video/
+      borg prune --keep-weekly=4 --keep-monthly=3 /mnt/immich_backup/immich-borg
+      borg compact /mnt/immich_backup/immich-borg
     '';
     serviceConfig = {
       User = "root";
       Type = "oneshot";
+      ExecStartPre = [
+        "${pkgs.util-linux}/bin/findmnt --noheadings --types nfs,nfs4 --mountpoint /mnt/immich_backup"
+        "${pkgs.util-linux}/bin/findmnt --noheadings --types cifs --mountpoint /mnt/immich"
+      ];
+      Restart = "on-failure";
+      RestartSec = "5min";
     };
   };
 
