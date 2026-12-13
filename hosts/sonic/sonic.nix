@@ -95,7 +95,6 @@
     global.autoUpdate = false;
     masApps = {
       GarageBand = 682658836;
-      NordVPN = 905953485;
       MicrosoftApp = 1295203466; # Microsoft Remote Desktop
       MicrosoftWord = 462054704;
       MicrosoftExcel = 462058435;
