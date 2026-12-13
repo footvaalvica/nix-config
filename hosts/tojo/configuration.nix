@@ -28,16 +28,21 @@
       "nodev" # Security: prevents interpreting character or block special devices
       "nofail" # CRITICAL: allows the PC to boot even if the drive is unplugged
       "x-systemd.automount"
-      "x-systemd.idle-timeout=60"
     ];
   };
 
   services.nfs.server = {
     enable = true;
+    # Authorize omi by its Tailscale IP rather than depending on MagicDNS.
+    # Export only the backup directories that omi mounts, not the Borg repository.
     exports = ''
-      /mnt/backup omi(rw,nohide,insecure,no_subtree_check,no_root_squash)
+      /mnt/backup/OtherServicesBackup 100.72.171.57(rw,insecure,no_subtree_check,no_root_squash,mountpoint=/mnt/backup)
+      /mnt/backup/ImmichBackup 100.72.171.57(rw,insecure,no_subtree_check,no_root_squash,mountpoint=/mnt/backup)
     '';
   };
+
+  # Export the actual backup disk, never the directory beneath its mount.
+  systemd.services.nfs-server.unitConfig.RequiresMountsFor = "/mnt/backup";
 
   # this is for WoL of other pc
   networking.networkmanager.ensureProfiles.profiles = {
