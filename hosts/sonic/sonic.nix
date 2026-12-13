@@ -82,7 +82,7 @@
       "lookaway"
       "musicbrainz-picard"
       "stremio"
-      "balenaetcher"
+      "etcher"
       "mediahuman-audio-converter"
       "unity-hub"
       "vivaldi"
