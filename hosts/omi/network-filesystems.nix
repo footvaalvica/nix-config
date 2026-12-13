@@ -36,6 +36,30 @@
       RestartSec = lib.mkForce "15s";
     };
   };
+
+  recordBackup = name: {
+    after = ["systemd-tmpfiles-setup.service"];
+    # ExecStartPost only runs after a successful oneshot ExecStart. Publish
+    # atomically so a failed run leaves the previous success timestamp intact.
+    postStart = ''
+      directory=/var/lib/node-exporter/textfile
+      tmp=$(${pkgs.coreutils}/bin/mktemp "$directory/.backup-${name}.XXXXXX")
+      trap '${pkgs.coreutils}/bin/rm -f "$tmp"' EXIT
+      printf '# TYPE backup_last_success_timestamp_seconds gauge\nbackup_last_success_timestamp_seconds{backup="${name}"} %s\n' \
+        "$(${pkgs.coreutils}/bin/date +%s)" > "$tmp"
+      ${pkgs.coreutils}/bin/chmod 0644 "$tmp"
+      ${pkgs.coreutils}/bin/mv -f "$tmp" "$directory/backup-${name}.prom"
+    '';
+  };
+
+  recordNfsBackup = name:
+    recordBackup name
+    // {
+      unitConfig.WantsMountsFor = "/mnt/backup";
+      serviceConfig.ExecStartPre = [
+        "${pkgs.util-linux}/bin/findmnt --noheadings --types nfs,nfs4 --mountpoint /mnt/backup"
+      ];
+    };
 in {
   # mount network drive as local drive for backups, and cache it as well
   services.cachefilesd = {
@@ -72,6 +96,9 @@ in {
     continuuwuity = withNasShares ["/mnt/matrix-media"];
     docker-nextcloud-aio-mastercontainer = withNasShares ["/mnt/nextcloud"];
     docker-immich_server = withNasShares ["/mnt/immich" "/mnt/nextcloud"];
+    immich_backup_script = recordBackup "immich";
+    firefly-db-backup = recordNfsBackup "firefly";
+    overleaf-db-backup = recordNfsBackup "overleaf";
   };
 
   services.borgbackup = {
@@ -93,7 +120,8 @@ in {
       "x-systemd.automount"
       "x-systemd.idle-timeout=60"
       "x-systemd.device-timeout=5s"
-      "x-systemd.mount-timeout=5s"
+      "x-systemd.wants=tailscaled.service"
+      "x-systemd.mount-timeout=30s"
       "rw"
       "soft" # Prevents omi from freezing if tojo goes offline
     ];
