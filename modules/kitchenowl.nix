@@ -34,7 +34,6 @@ in {
     };
     extra-settings = {
       JWT_SECRET_KEY_FILE = secretFile;
-      DISABLE_ONBOARDING = "true";
     };
   };
 
@@ -79,7 +78,7 @@ in {
     serviceConfig.StateDirectoryMode = "0700";
   };
 
-  # Create accounts using `sudo -u kitchenowl kitchenowl-manage`.
+  # Optional account management using `sudo -u kitchenowl kitchenowl-manage`.
   environment.systemPackages = [manage];
 
   systemd.services.kitchenowl-backup = {
