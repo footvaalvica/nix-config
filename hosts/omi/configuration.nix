@@ -25,6 +25,7 @@
     ../../modules/monitoring.nix
     # # ../../modules/vscode-server.nix
     ../../modules/docker-containers/firefly-iii.nix
+    ../../modules/docker-containers/ledgerly.nix
     ../../modules/docker-containers/overleaf.nix
     ../../modules/freshrss.nix
     # # ../../modules/ollama.nix
