@@ -18,8 +18,8 @@ in {
   services.cloudflare-ddns.domains = [host];
 
   virtualisation.oci-containers.containers.ledgerly = {
-    image = "ghcr.io/vcoderuss/ledgerly:1.4.1";
-    autoUpdate = false;
+    image = "ghcr.io/vcoderuss/ledgerly:latest";
+    autoUpdate = true;
     ports = ["127.0.0.1:${port}:3000"];
     environment = {
       NODE_ENV = "production";

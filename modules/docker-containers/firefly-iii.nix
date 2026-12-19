@@ -27,7 +27,8 @@
 
   # Containers
   virtualisation.oci-containers.containers."firefly_iii_core" = {
-    image = "fireflyiii/core:version-6.7.3";
+    image = "fireflyiii/core:latest";
+    autoUpdate = true;
     environment = {
       "ALLOW_WEBHOOKS" = "false";
       "APP_DEBUG" = "false";
@@ -172,6 +173,7 @@
   };
   virtualisation.oci-containers.containers."firefly_iii_cron" = {
     image = "alpine";
+    autoUpdate = true;
     cmd = ["sh" "-c" " apk add tzdata && ln -s /usr/share/zoneinfo/Europe/Lisbon /etc/localtime | echo \"0 3 * * * wget -qO- http://app:8080/api/v1/cron/${secrets.firefly.token};echo\" | crontab - && crond -f -L /dev/stdout"];
     log-driver = "journald";
     extraOptions = [
@@ -201,6 +203,7 @@
   };
   virtualisation.oci-containers.containers."firefly_iii_db" = {
     image = "mariadb:lts";
+    autoUpdate = true;
     environment = {
       "MYSQL_DATABASE" = "firefly";
       "MYSQL_PASSWORD" = "${secrets.firefly.db.password}";
@@ -240,7 +243,8 @@
     ];
   };
   virtualisation.oci-containers.containers."firefly_iii_importer" = {
-    image = "fireflyiii/data-importer:version-2.3.5";
+    image = "fireflyiii/data-importer:latest";
+    autoUpdate = true;
     environment = {
       "APP_DEBUG" = "false";
       "APP_ENV" = "local";
