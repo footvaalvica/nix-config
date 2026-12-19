@@ -28,6 +28,7 @@
     ../../modules/docker-containers/ledgerly.nix
     ../../modules/docker-containers/overleaf.nix
     ../../modules/freshrss.nix
+    ../../modules/kitchenowl.nix
     # # ../../modules/ollama.nix
   ];
 

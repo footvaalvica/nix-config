@@ -190,7 +190,7 @@
       (chart "Active / inactive units by type" "none" ''sum by (instance,type,state) (systemd_unit_state{job="systemd",state=~"active|inactive"})'' "{{instance}} / {{type}} / {{state}}")
       (chart "Service restart counts" "none" ''topk by (instance) (10, systemd_service_restart_total{job="systemd"})'' unitName)
       (chart "Service tasks" "none" ''topk by (instance) (10, systemd_unit_tasks_current{job="systemd"})'' unitName)
-      (stat "Time since backup timer triggered" "s" ''time() - systemd_timer_last_trigger_seconds{job="systemd",name=~"immich_backup_script.timer|firefly-db-backup.timer|overleaf-db-backup.timer"}'' unitName)
+      (stat "Time since backup timer triggered" "s" ''time() - systemd_timer_last_trigger_seconds{job="systemd",name=~"immich_backup_script.timer|firefly-db-backup.timer|overleaf-db-backup.timer|kitchenowl-backup.timer"}'' unitName)
       (stat "Failed mounts" "none" ''systemd_unit_state{job="systemd",state="failed",name=~".*\\.mount"} == 1'' unitName)
     ])
     (mkDashboard "nix-storage" "04 · Storage and SMART" [
@@ -246,8 +246,8 @@
         description = "Not recorded until the first successful backup after provisioning, or when its metric is unavailable. Does not prove that a restore has been tested.";
         thresholds = [{color = "red"; value = null;} {color = "green"; value = 0;} {color = "orange"; value = 26;} {color = "red"; value = 48;}];
         mappings = [{type = "value"; options."-1" = {text = "NOT RECORDED"; color = "red";};}];
-      }) ["immich" "firefly" "overleaf"] ++ [
-        (stat "Time since timer triggered" "s" ''time() - systemd_timer_last_trigger_seconds{job="systemd",name=~"immich_backup_script.timer|firefly-db-backup.timer|overleaf-db-backup.timer"}'' unitName)
+      }) ["immich" "firefly" "overleaf" "kitchenowl"] ++ [
+        (stat "Time since timer triggered" "s" ''time() - systemd_timer_last_trigger_seconds{job="systemd",name=~"immich_backup_script.timer|firefly-db-backup.timer|overleaf-db-backup.timer|kitchenowl-backup.timer"}'' unitName)
         (chart "Backup success age over time" "h" ''(time() - backup_last_success_timestamp_seconds) / 3600'' "{{backup}}")
         (chart "Backup mounts available (1 = active)" "none" ''systemd_unit_state{job="systemd",name=~"mnt-(immich_backup|backup)\\.mount",state="active"}'' unitName)
       ]))

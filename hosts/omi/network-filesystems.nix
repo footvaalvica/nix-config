@@ -99,6 +99,7 @@ in {
     immich_backup_script = recordBackup "immich";
     firefly-db-backup = recordNfsBackup "firefly";
     overleaf-db-backup = recordNfsBackup "overleaf";
+    kitchenowl-backup = recordNfsBackup "kitchenowl";
   };
 
   services.borgbackup = {
