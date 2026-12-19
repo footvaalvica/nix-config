@@ -4,7 +4,9 @@
   lib,
   secrets,
   ...
-}: {
+}: let
+  appKeyEnvFile = "/var/lib/firefly-iii/app-key.env";
+in {
   # Runtime
   virtualisation.docker = {
     enable = true;
@@ -29,11 +31,11 @@
   virtualisation.oci-containers.containers."firefly_iii_core" = {
     image = "fireflyiii/core:latest";
     autoUpdate = true;
+    environmentFiles = [appKeyEnvFile];
     environment = {
       "ALLOW_WEBHOOKS" = "false";
       "APP_DEBUG" = "false";
       "APP_ENV" = "production";
-      "APP_KEY" = "SomeRandomStringOf32CharsExactly";
       "APP_LOG_LEVEL" = "notice";
       "APP_NAME" = "FireflyIII";
       "APP_URL" = "http://localhost";
@@ -151,11 +153,29 @@
   };
   systemd.services."docker-firefly_iii_core" = {
     serviceConfig = {
+      StateDirectory = "firefly-iii";
+      StateDirectoryMode = "0700";
       Restart = lib.mkOverride 90 "always";
       RestartMaxDelaySec = lib.mkOverride 90 "1m";
       RestartSec = lib.mkOverride 90 "100ms";
       RestartSteps = lib.mkOverride 90 9;
     };
+    # Keep the application key stable across container recreations and updates,
+    # without storing the secret in Git or the Nix store.
+    preStart = ''
+      umask 077
+      if [ ! -e ${appKeyEnvFile} ]; then
+        tmp=$(mktemp /var/lib/firefly-iii/.app-key.XXXXXX)
+        trap 'rm -f "$tmp"' EXIT
+        secret=$(${pkgs.openssl}/bin/openssl rand -hex 16)
+        printf 'APP_KEY=%s\n' "$secret" > "$tmp"
+        mv "$tmp" ${appKeyEnvFile}
+      fi
+      if ! ${pkgs.gnugrep}/bin/grep -Eq '^APP_KEY=[a-f0-9]{32}$' ${appKeyEnvFile}; then
+        echo 'Invalid Firefly APP_KEY file; refusing to overwrite the existing key.' >&2
+        exit 1
+      fi
+    '';
     after = [
       "docker-network-firefly-iii-data-importer_firefly_iii.service"
       "docker-volume-firefly-iii_firefly_iii_upload.service"
