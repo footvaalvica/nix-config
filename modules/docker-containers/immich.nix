@@ -6,7 +6,9 @@
   ...
 }: let
   immichHost = "photos.footvaalvica.com";
-  immichVersion = "v3.4.2";
+  # Follow stable v4 minor/patch releases via the shared Docker image updater.
+  # Major upgrades remain manual.
+  immichVersion = "v4";
 in {
   # Create a variable for the current immich version
   # Caddy config for Immich
@@ -33,6 +35,7 @@ in {
 
   # Run the script every day at 3:00 AM as root
   systemd.services."immich_backup_script" = {
+    before = ["docker-image-update.service"];
     # Pull in both network mounts on each attempt, but allow the preflight
     # checks to fail and trigger a retry if either server is unavailable.
     unitConfig.WantsMountsFor = "/mnt/immich_backup /mnt/immich";
@@ -40,9 +43,21 @@ in {
     after = ["docker-immich_postgres.service"];
     path = [pkgs.docker pkgs.borgbackup];
     script = ''
-      docker exec -t immich_postgres pg_dumpall --clean --if-exists --username=postgres > /home/mateusp/ImmichDB/database-backup/immich-database.sql
-      borg create /mnt/immich_backup/immich-borg::{now} /home/mateusp/ImmichDB/database-backup/immich-database.sql
-      borg create /mnt/immich_backup/immich-borg::{now} /mnt/immich/Library --exclude /mnt/immich/Library/thumbs/ --exclude /mnt/immich/Library/encoded-video/
+      # Keep the SQL dump outside PostgreSQL's data directory and publish it
+      # only after a successful dump.
+      umask 077
+      install -d -m 0700 /home/mateusp/ImmichBackup
+      dump=$(mktemp /home/mateusp/ImmichBackup/.immich-database.XXXXXX)
+      trap 'rm -f "$dump"' EXIT
+      docker exec immich_postgres pg_dump --clean --if-exists --dbname=immich --username=postgres > "$dump"
+      mv "$dump" /home/mateusp/ImmichBackup/immich-database.sql
+
+      # Archive the database and media together so retention keeps them paired.
+      borg create /mnt/immich_backup/immich-borg::{now} \
+        /home/mateusp/ImmichBackup/immich-database.sql \
+        /mnt/immich/Library \
+        --exclude /mnt/immich/Library/thumbs/ \
+        --exclude /mnt/immich/Library/encoded-video/
       borg prune --keep-weekly=4 --keep-monthly=3 /mnt/immich_backup/immich-borg
       borg compact /mnt/immich_backup/immich-borg
     '';
@@ -109,7 +124,11 @@ in {
     ];
   };
   virtualisation.oci-containers.containers."immich_postgres" = {
-    image = "ghcr.io/immich-app/postgres:14-vectorchord0.3.0-pgvectors0.2.0";
+    # Official in-place upgrade from PostgreSQL 14 to 19. Keep the upgrade
+    # image until the migration is verified; the regular tag is optional later.
+    # https://immich.app/blog/v4-migration
+    image = "ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade";
+    autoUpdate = false;
     environment = {
       "POSTGRES_DB" = "immich";
       "POSTGRES_INITDB_ARGS" = "--data-checksums";
@@ -197,6 +216,7 @@ in {
       "/etc/localtime:/etc/localtime:ro"
       "/mnt/immich/Library:/usr/src/app/upload:rw"
       "/mnt/nextcloud:/mnt/nextcloud:rw"
+      "/var/cache/immich:/cache:rw"
     ];
     ports = [
       "2283:2283/tcp"
