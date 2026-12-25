@@ -240,7 +240,7 @@ in {
 
   services.maubot = {
     enable = true;
-    plugins = [maubotSonglinkPlugin maubotFreeGamesPlugin];
+    plugins = [maubotSonglinkPlugin maubotFreeGamesPlugin pkgs.maubot.plugins.webhook];
     settings = {
       admins = {
         footvaalvica = "${secrets.matrix.discord_bridge.web_password}";
