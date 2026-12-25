@@ -39,18 +39,6 @@
     bridge.permissions = mautrixPermissions;
   };
 
-  maubotSonglinkPlugin = pkgs.maubot.plugins.buildMaubotPlugin rec {
-    pname = "com.cyber.songlinkbot";
-    version = "1.2.3";
-
-    src = pkgs.fetchFromGitHub {
-      owner = "tstrijdhorst";
-      repo = "maubot-songlink-plugin";
-      rev = "185fc2435b3599b55db332eb00c47394355cc6b9";
-      sha256 = "0l2r2wjhvibgfa3m9z7dsvlfm60f6xdwvgm6m7xlwl3b4rr0130i";
-    };
-  };
-
   maubotFreeGamesPlugin = pkgs.maubot.plugins.buildMaubotPlugin {
     pname = "local.gamerpower.freegames";
     version = "0.1.1";
@@ -240,7 +228,7 @@ in {
 
   services.maubot = {
     enable = true;
-    plugins = [maubotSonglinkPlugin maubotFreeGamesPlugin pkgs.maubot.plugins.webhook];
+    plugins = [maubotFreeGamesPlugin pkgs.maubot.plugins.webhook];
     settings = {
       admins = {
         footvaalvica = "${secrets.matrix.discord_bridge.web_password}";
