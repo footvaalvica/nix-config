@@ -50,6 +50,18 @@
       sha256 = "0l2r2wjhvibgfa3m9z7dsvlfm60f6xdwvgm6m7xlwl3b4rr0130i";
     };
   };
+
+  maubotFreeGamesPlugin = pkgs.maubot.plugins.buildMaubotPlugin {
+    pname = "local.gamerpower.freegames";
+    version = "0.1.0";
+
+    src = pkgs.fetchFromGitHub {
+      owner = "footvaalvica";
+      repo = "matrix-free-stuff-bot";
+      rev = "dceb9ae043af102a66ca6e40f9721f706b44e59f";
+      hash = "sha256-QcNENQvfXe71buGvPnZyDiqtJskhzdpwxpK0mOvnrwM=";
+    };
+  };
 in {
   services.cloudflare-ddns.domains = [
     fqdn
@@ -228,7 +240,7 @@ in {
 
   services.maubot = {
     enable = true;
-    plugins = [maubotSonglinkPlugin];
+    plugins = [maubotSonglinkPlugin maubotFreeGamesPlugin];
     settings = {
       admins = {
         footvaalvica = "${secrets.matrix.discord_bridge.web_password}";

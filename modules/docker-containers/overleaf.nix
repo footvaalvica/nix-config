@@ -97,6 +97,8 @@
   };
   virtualisation.oci-containers.containers."sharelatex" = {
     image = "sharelatex/sharelatex:v1-texlive-full";
+    # This tag is available locally on omi but has no registry manifest.
+    autoUpdate = false;
     environment = {
       # "DOCKER_RUNNER" = "true";
       "EMAIL_CONFIRMATION_DISABLED" = "true";
