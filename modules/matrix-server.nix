@@ -176,7 +176,6 @@ in {
       vendorHash = "sha256-X8+1BEKwIKd24MFOlWSdh4ce6MF0CY1AA7LMkWdYzu0=";
     });
 
-
     settings =
       mautrixSettings
       // {
@@ -228,10 +227,6 @@ in {
       };
     };
   };
-
-  nixpkgs.config.permittedInsecurePackages = [
-    "olm-3.2.16"
-  ];
 
   services.lk-jwt-service = {
     enable = true;
