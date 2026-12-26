@@ -36,7 +36,7 @@
     taps = {
       "homebrew/homebrew-core" = inputs.homebrew-core;
       "homebrew/homebrew-cask" = inputs.homebrew-cask;
-      "tjsousa/homebrew-cask" = inputs.tjsousa-cask;
+      "tjsousa/homebrew-tap" = inputs.tjsousa-tap;
       "otuerk/homebrew-sidebar" = inputs.oteurk-sidebar;
     };
 
@@ -56,7 +56,7 @@
       "dockdoor"
       "obsidian"
       "betterdisplay"
-      "tjsousa/cask/altgr-weur"
+      "tjsousa/tap/altgr-weur"
       "lookaway"
       "openchamber"
       "mos"

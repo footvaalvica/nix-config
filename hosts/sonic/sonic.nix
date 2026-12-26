@@ -35,9 +35,10 @@
     taps = {
       "homebrew/homebrew-core" = inputs.homebrew-core;
       "homebrew/homebrew-cask" = inputs.homebrew-cask;
-      "tjsousa/homebrew-cask" = inputs.tjsousa-cask;
+      "tjsousa/homebrew-tap" = inputs.tjsousa-tap;
       "SableClient/homebrew-sable" = inputs.sable-client;
       "otuerk/homebrew-sidebar" = inputs.oteurk-sidebar;
+      "kadirmetin/homebrew-nuvio" = inputs.nuvio-tap;
     };
 
     # Optional: Enable fully-declarative tap management
@@ -74,14 +75,13 @@
       "vorta"
       "nextcloud"
       "betterdisplay"
-      "tjsousa/cask/altgr-weur"
+      "tjsousa/tap/altgr-weur"
       "SableClient/sable/sable"
       "anki"
       "steam"
       "zoom"
       "lookaway"
       "musicbrainz-picard"
-      "stremio"
       "etcher"
       "mediahuman-audio-converter"
       "unity-hub"
@@ -91,6 +91,7 @@
       "skim"
       "inkscape"
       "obs"
+      "kadirmetin/nuvio/nuvio"
     ];
     global.autoUpdate = false;
     masApps = {

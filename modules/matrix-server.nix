@@ -122,6 +122,10 @@ in {
     ];
   };
 
+  nixpkgs.config.permittedInsecurePackages = [
+    "olm-3.2.16"
+  ];
+
   services.matrix-continuwuity = {
     enable = true;
     package = pkgs.matrix-continuwuity;

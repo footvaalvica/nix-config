@@ -39,8 +39,8 @@
       url = "github:homebrew/homebrew-cask";
       flake = false;
     };
-    tjsousa-cask = {
-      url = "github:tjsousa/homebrew-cask";
+    tjsousa-tap = {
+      url = "github:tjsousa/homebrew-tap";
       flake = false;
     };
     sable-client = {
@@ -49,6 +49,10 @@
     };
     oteurk-sidebar = {
       url = "github:otuerk/homebrew-sidebar";
+      flake = false;
+    };
+    nuvio-tap = {
+      url = "github:kadirmetin/homebrew-nuvio";
       flake = false;
     };
 
@@ -71,7 +75,7 @@
     nix-homebrew,
     homebrew-core,
     homebrew-cask,
-    tjsousa-cask,
+    tjsousa-tap,
     sable-client,
     oteurk-sidebar,
     nur,
