@@ -170,10 +170,10 @@ in {
         owner = "mautrix";
         repo = "discord";
         rev = "v0.7.8";
-        hash = lib.fakeHash;
+        hash = "sha256-Lh0nqTLLidQanael88vyI7qUTSzkiYvBOgecl7dwuwY=";
       };
 
-      vendorHash = lib.fakeHash;
+      vendorHash = "sha256-X8+1BEKwIKd24MFOlWSdh4ce6MF0CY1AA7LMkWdYzu0=";
     });
 
 
