@@ -2,6 +2,7 @@
   pkgs,
   config,
   secrets,
+  lib,
   ...
 }: let
   domain = "footvaalvica.com";
@@ -161,6 +162,21 @@ in {
 
   services.mautrix-discord = {
     enable = true;
+
+    package = pkgs.mautrix-discord.overrideAttrs (old: {
+      version = "0.7.8";
+
+      src = pkgs.fetchFromGitHub {
+        owner = "mautrix";
+        repo = "discord";
+        rev = "v0.7.8";
+        hash = lib.fakeHash;
+      };
+
+      vendorHash = lib.fakeHash;
+    });
+
+
     settings =
       mautrixSettings
       // {
