@@ -42,13 +42,13 @@
 
   maubotFreeGamesPlugin = pkgs.maubot.plugins.buildMaubotPlugin {
     pname = "local.gamerpower.freegames";
-    version = "0.1.3";
+    version = "0.1.6";
 
     src = pkgs.fetchFromGitHub {
       owner = "footvaalvica";
       repo = "matrix-free-stuff-bot";
-      rev = "527b5290c37d7394897eb81b2b90df1a0742cbb5";
-      hash = "sha256-9EKoXIcDW4DEHo3ciO8b0CMQKZiY0F9Y5sJPkBJ0oJQ=";
+      rev = "bd72afe099e45ded9f833353260aaae7ad7170be";
+      hash = "sha256-bTO0q5Fj5HFE6rlVHckZI6LBPCpNb5s6Rp1fwXPFMSI=";
     };
   };
 in {
