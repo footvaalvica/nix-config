@@ -171,19 +171,14 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1796586342,
-        "narHash": "sha256-qr8Gzy64ibbuqusojC92+ZIUeirKtSjcZXFBln9q5lY=",
-        "ref": "main",
-        "rev": "167be9a67fd338ec7bb0e4516185ec91cc7436ac",
-        "revCount": 50,
-        "type": "git",
-        "url": "https://code.martials.no/Personal/kitchenowl-flake"
+        "path": "./vendor/kitchenowl-flake",
+        "type": "path"
       },
       "original": {
-        "ref": "main",
-        "type": "git",
-        "url": "https://code.martials.no/Personal/kitchenowl-flake"
-      }
+        "path": "./vendor/kitchenowl-flake",
+        "type": "path"
+      },
+      "parent": []
     },
     "nix-darwin": {
       "inputs": {

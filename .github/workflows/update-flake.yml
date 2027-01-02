@@ -20,11 +20,7 @@ jobs:
       - name: Update flake
         id: update
         run: |
-          # code.martials.no returns HTTP 403 to GitHub-hosted runners.
-          # Update KitchenOwl separately from a machine that can reach it.
-          inputs=$(jq -er '.nodes[.root].inputs | keys - ["kitchenowl"] | .[]' flake.lock)
-          mapfile -t inputs_to_update <<< "$inputs"
-          nix flake update "${inputs_to_update[@]}"
+          nix flake update
           if git diff --quiet flake.lock; then
             echo "No updates available"
           else

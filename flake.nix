@@ -29,8 +29,8 @@
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
 
     agenix.url = "github:ryantm/agenix";
-    # Keep upstream's package inputs; KitchenOwl requires a recent Flutter.
-    kitchenowl.url = "git+https://code.martials.no/Personal/kitchenowl-flake?ref=main";
+    # GitHub-hosted runners receive HTTP 403 from the upstream Git host.
+    kitchenowl.url = "path:./vendor/kitchenowl-flake";
     homebrew-core = {
       url = "github:homebrew/homebrew-core";
       flake = false;
