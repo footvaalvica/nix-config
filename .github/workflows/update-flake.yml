@@ -18,13 +18,20 @@ jobs:
       - uses: actions/checkout@v7
       - uses: DeterminateSystems/determinate-nix-action@v3
       - name: Update flake
+        id: update
         run: |
-          nix flake update
+          # code.martials.no returns HTTP 403 to GitHub-hosted runners.
+          # Update KitchenOwl separately from a machine that can reach it.
+          inputs=$(jq -er '.nodes[.root].inputs | keys - ["kitchenowl"] | .[]' flake.lock)
+          mapfile -t inputs_to_update <<< "$inputs"
+          nix flake update "${inputs_to_update[@]}"
           if git diff --quiet flake.lock; then
             echo "No updates available"
-            exit 0
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Commit and push
+        if: steps.update.outputs.changed == 'true'
         run: |
           git config --global user.name 'GitHub Actions Bot'
           git config --global user.email 'actions@github.com'
