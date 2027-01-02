@@ -171,14 +171,19 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "path": "./vendor/kitchenowl-flake",
-        "type": "path"
+        "lastModified": 1796586342,
+        "narHash": "sha256-qr8Gzy64ibbuqusojC92+ZIUeirKtSjcZXFBln9q5lY=",
+        "owner": "footvaalvica",
+        "repo": "nix-config",
+        "rev": "167be9a67fd338ec7bb0e4516185ec91cc7436ac",
+        "type": "github"
       },
       "original": {
-        "path": "./vendor/kitchenowl-flake",
-        "type": "path"
-      },
-      "parent": []
+        "owner": "footvaalvica",
+        "ref": "kitchenowl-flake",
+        "repo": "nix-config",
+        "type": "github"
+      }
     },
     "nix-darwin": {
       "inputs": {

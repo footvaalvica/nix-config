@@ -30,7 +30,7 @@
 
     agenix.url = "github:ryantm/agenix";
     # GitHub-hosted runners receive HTTP 403 from the upstream Git host.
-    kitchenowl.url = "path:./vendor/kitchenowl-flake";
+    kitchenowl.url = "github:footvaalvica/nix-config/kitchenowl-flake";
     homebrew-core = {
       url = "github:homebrew/homebrew-core";
       flake = false;
