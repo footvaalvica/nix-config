@@ -12,7 +12,52 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  sync-kitchenowl:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch KitchenOwl from upstream
+        id: upstream
+        continue-on-error: true
+        run: |
+          timeout 60 git fetch --no-tags https://code.martials.no/Personal/kitchenowl-flake main
+      - name: Connect to Tailscale if the runner cannot fetch KitchenOwl
+        if: steps.upstream.outcome == 'failure'
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+      - name: Fetch KitchenOwl from omi
+        if: steps.upstream.outcome == 'failure'
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          umask 077
+          key="$RUNNER_TEMP/omi-key"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$key"
+          ssh -i "$key" -o BatchMode=yes -o StrictHostKeyChecking=accept-new root@omi bash -se > "$RUNNER_TEMP/kitchenowl.bundle" <<'REMOTE'
+          repo=$(mktemp -d)
+          trap 'rm -rf "$repo"' EXIT
+          git clone --quiet --bare --single-branch --branch main https://code.martials.no/Personal/kitchenowl-flake "$repo"
+          git -C "$repo" bundle create - refs/heads/main
+          REMOTE
+          git fetch --no-tags "$RUNNER_TEMP/kitchenowl.bundle" main
+      - name: Fast-forward the KitchenOwl mirror
+        run: git push origin FETCH_HEAD:refs/heads/kitchenowl-flake
+      - name: Report stale mirror
+        if: failure()
+        run: echo "::warning::KitchenOwl sync failed. Using the last mirrored revision."
+
   update-flake:
+    needs: sync-kitchenowl
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -20,11 +65,7 @@ jobs:
       - name: Update flake
         id: update
         run: |
-          # code.martials.no returns HTTP 403 to GitHub-hosted runners.
-          # Update KitchenOwl separately from a machine that can reach it.
-          inputs=$(jq -er '.nodes[.root].inputs | keys - ["kitchenowl"] | .[]' flake.lock)
-          mapfile -t inputs_to_update <<< "$inputs"
-          nix flake update "${inputs_to_update[@]}"
+          nix flake update
           if git diff --quiet flake.lock; then
             echo "No updates available"
           else
